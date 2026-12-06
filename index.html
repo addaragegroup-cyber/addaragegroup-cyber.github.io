@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chess Sri Lanka — ශ්‍රී ලංකික අපේම Chess App එක</title>
+<meta name="description" content="සිංහලෙන් චෙස් ඉගෙනගන්න, ක්‍රීඩා කරන්න, ජයගන්න. Unlimited Game Launcher ඉදිරිපත් කරන Chess Sri Lanka app එක download කරගන්න.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gemunu+Libre:wght@600;800&family=Noto+Sans+Sinhala:wght@400;600;800&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
+<style>
+/* VOICE: proud, friendly Sri Lankan product site — clean and confident
+   IDEA: the two campaign posters climb up the page like steps on a staircase
+   PICTURE: the posters fanned in steps beside the headline; real app screens climb a staircase gallery
+   COLOUR and TYPE: white page, ink #1d1730, app purple #7251A3 / #30204A, gold #FFD166, mint #A8DADC; Gemunu Libre + Noto Sans Sinhala + Poppins
+   LAYOUT: nav, hero, stats, 3 steps, feature zig-zag, stair gallery, price, FAQ, CTA band, footer */
+:root{--ink:#1d1730;--mut:#5f5873;--pur:#7251A3;--pur2:#30204A;--lav:#E6D5F7;--gold:#FFD166;--mint:#A8DADC;--line:#ece8f3;--bg2:#f8f6fc}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px;overflow-x:clip}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.65 "Noto Sans Sinhala","Poppins",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Gemunu Libre","Noto Sans Sinhala",sans-serif;line-height:1.12;margin:0;text-wrap:balance;letter-spacing:-.005em}
+a{color:inherit}
+img{max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,18px)}
+.en{font-family:Poppins,system-ui,sans-serif}
+/* progress bar */
+#prog{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--pur),var(--gold))}
+/* nav */
+nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:box-shadow .3s}
+nav.sc{box-shadow:0 6px 24px rgba(48,32,74,.08)}
+nav .wrap{display:flex;align-items:center;gap:18px;min-height:72px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 21px/1 Poppins,sans-serif;color:var(--pur2)}
+.brand img{width:42px;height:42px;border-radius:12px;box-shadow:0 4px 12px rgba(114,81,163,.3)}
+.links{display:flex;gap:26px;margin-inline-start:auto;font-weight:600;font-size:15px}
+.links a{position:relative;text-decoration:none;color:var(--mut);transition:color .2s}
+.links a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;border-radius:2px;background:var(--pur);transform:scaleX(0);transition:transform .3s}
+.links a:hover{color:var(--pur2)}.links a:hover::after{transform:scaleX(1)}
+.navb{display:flex;gap:8px}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:12px 24px;border:0;border-radius:14px;font:700 16px/1.2 "Noto Sans Sinhala",Poppins,sans-serif;text-decoration:none;cursor:pointer;color:#fff;background:var(--pur);box-shadow:0 10px 24px rgba(114,81,163,.32);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(114,81,163,.4)}
+.btn:active{transform:translateY(0)}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:sweep 4s ease-in-out infinite}
+@keyframes sweep{55%,100%{left:130%}}
+.btn.gold{color:var(--pur2);background:var(--gold);box-shadow:0 10px 24px rgba(255,180,40,.35)}
+.btn.line{color:var(--pur2);background:#fff;box-shadow:inset 0 0 0 2px var(--line)}
+.btn.line::after{display:none}
+.btn.line:hover{box-shadow:inset 0 0 0 2px var(--pur)}
+.btn.sm{min-height:42px;padding:8px 18px;font-size:14px;border-radius:12px}
+.btn svg{width:20px;height:20px;flex:none}
+#userChip{display:none;align-items:center;gap:8px;font-weight:700}
+#userChip.on{display:flex}
+#userChip .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,var(--pur),var(--pur2))}
+/* hero */
+.hero{position:relative;padding:50px 0 90px;overflow:clip}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;z-index:-1;animation:blob 14s ease-in-out infinite}
+.b1{width:520px;height:520px;right:-120px;top:-120px;background:var(--lav)}
+.b2{width:360px;height:360px;left:-140px;top:260px;background:#fff1c9;animation-delay:-5s}
+.b3{width:300px;height:300px;right:30%;bottom:-120px;background:#dff1f2;animation-delay:-9s}
+@keyframes blob{33%{transform:translate(30px,-20px) scale(1.08)}66%{transform:translate(-20px,20px) scale(.95)}}
+.dots{position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#d9d1ea 1.2px,transparent 1.5px) 0 0/26px 26px;-webkit-mask:radial-gradient(70% 60% at 30% 40%,#000,transparent);mask:radial-gradient(70% 60% at 30% 40%,#000,transparent)}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:99px;background:#fff;box-shadow:0 4px 18px rgba(48,32,74,.08),inset 0 0 0 1px var(--line);font-weight:700;font-size:14px;color:var(--pur2);animation:up .7s both}
+.eyebrow i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold);font-style:normal}
+h1.big{margin:18px 0 16px;font-size:clamp(40px,6vw,72px);font-weight:800;color:var(--pur2)}
+h1.big .w{display:inline-block;opacity:0;transform:translateY(40px) rotate(4deg);animation:word .8s cubic-bezier(.2,1,.3,1) forwards}
+@keyframes word{to{opacity:1;transform:none}}
+.hl{position:relative;color:var(--pur);white-space:nowrap}
+.hl::after{content:"";position:absolute;left:-2%;right:-2%;bottom:.06em;height:.28em;z-index:-1;border-radius:6px;background:var(--gold);transform:scaleX(0);transform-origin:left;animation:mark .7s 1.1s cubic-bezier(.2,1,.3,1) forwards}
+@keyframes mark{to{transform:scaleX(1)}}
+.lead{max-width:540px;margin:0 0 26px;font-size:18px;color:var(--mut);animation:up .8s .7s both}
+.cta{display:flex;flex-wrap:wrap;gap:12px;animation:up .8s .9s both}
+.trust{display:flex;flex-wrap:wrap;gap:18px;margin-top:24px;font-size:14px;font-weight:600;color:var(--mut);animation:up .8s 1.1s both}
+.trust span{display:flex;align-items:center;gap:6px}.trust b{color:var(--pur)}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+.ugn{font-weight:800;background:linear-gradient(90deg,#e8336f,#f0a500,#21a366,#2b7fe0,#7251A3,#e8336f);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ugn 5s linear infinite}
+@keyframes ugn{to{background-position:-300% 0}}
+/* poster steps */
+.steps3{position:relative;height:640px}
+.pst{position:absolute;width:62%;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 30px 60px rgba(48,32,74,.25),0 0 0 6px #fff;transition:transform .5s cubic-bezier(.2,1,.3,1),box-shadow .4s}
+.pst img{display:block;width:100%}
+.pst.p1{left:0;top:0;--r:-6deg;transform:rotate(var(--r));animation:pin .9s .3s cubic-bezier(.2,1.2,.3,1) both,fl1 7s 1.5s ease-in-out infinite}
+.pst.p2{right:0;top:150px;--r:5deg;transform:rotate(var(--r));animation:pin .9s .55s cubic-bezier(.2,1.2,.3,1) both,fl2 8s 1.8s ease-in-out infinite}
+@keyframes pin{from{opacity:0;transform:translateY(120px) rotate(0) scale(.85)}}
+@keyframes fl1{50%{transform:rotate(-4deg) translateY(-14px)}}
+@keyframes fl2{50%{transform:rotate(3deg) translateY(12px)}}
+.steps3:hover .pst{animation-play-state:paused}
+.pst:hover{z-index:3;transform:rotate(0) scale(1.04)!important;box-shadow:0 40px 80px rgba(48,32,74,.35),0 0 0 6px #fff}
+.step-tag{position:absolute;z-index:4;padding:8px 14px;border-radius:12px;background:#fff;box-shadow:0 10px 24px rgba(48,32,74,.15);font-weight:800;font-size:14px;color:var(--pur2);animation:bob 4s ease-in-out infinite}
+.step-tag i{font-style:normal;color:var(--pur)}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.pc{position:absolute;z-index:5;width:86px;filter:drop-shadow(0 16px 14px rgba(48,32,74,.3));animation:bob 5s ease-in-out infinite;pointer-events:none}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:-40px;position:relative;z-index:2;border-radius:22px;background:#fff;box-shadow:0 20px 50px rgba(48,32,74,.10),inset 0 0 0 1px var(--line)}
+.stat{padding:22px 10px;text-align:center;border-inline-start:1px solid var(--line)}
+.stat:first-child{border:0}
+.stat b{display:block;font:800 clamp(30px,4vw,42px)/1 Poppins,sans-serif;color:var(--pur)}
+.stat span{font-size:14px;font-weight:600;color:var(--mut)}
+section{padding:90px 0}
+.st{text-align:center;max-width:700px;margin:0 auto 46px}
+.kick{display:inline-block;margin-bottom:10px;padding:4px 14px;border-radius:99px;background:var(--lav);color:var(--pur);font-weight:800;font-size:13px;letter-spacing:.04em}
+.st h2{font-size:clamp(32px,4.4vw,50px);color:var(--pur2)}
+.st p{margin:12px 0 0;color:var(--mut);font-size:17px}
+/* staircase: 3 steps */
+.stair{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:end}
+.sp{position:relative;padding:26px 22px 24px;border-radius:22px;background:#fff;box-shadow:0 18px 40px rgba(48,32,74,.09),inset 0 0 0 1px var(--line)}
+.sp:nth-child(2){margin-bottom:60px}.sp:nth-child(3){margin-bottom:120px}
+.sp .n{display:grid;place-items:center;width:52px;height:52px;margin-bottom:14px;border-radius:16px;font:800 22px/1 Poppins,sans-serif;color:#fff;background:linear-gradient(150deg,var(--pur),var(--pur2));box-shadow:0 10px 20px rgba(114,81,163,.35)}
+.sp:nth-child(3) .n{color:var(--pur2);background:var(--gold);box-shadow:0 10px 20px rgba(255,180,40,.4)}
+.sp h3{font-size:25px;color:var(--pur2);margin-bottom:6px}
+.sp p{margin:0;color:var(--mut);font-size:15px}
+.sp::after{content:"";position:absolute;left:22px;right:22px;bottom:-12px;height:12px;border-radius:0 0 14px 14px;background:var(--lav);z-index:-1}
+.hop{position:absolute;left:0;bottom:0;width:58px;z-index:3;filter:drop-shadow(0 10px 8px rgba(48,32,74,.3));offset-path:none;animation:hop 6s ease-in-out infinite}
+@keyframes hop{0%,8%{transform:translate(4vw,-230px)}20%{transform:translate(16vw,-330px)}33%,41%{transform:translate(28vw,-290px)}53%{transform:translate(40vw,-400px)}66%,80%{transform:translate(52vw,-350px)}100%{transform:translate(4vw,-230px)}}
+/* feature zig-zag */
+.zz{display:grid;gap:60px}
+.zr{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+.zr:nth-child(even) .zp{order:2}
+.zp{position:relative;display:flex;justify-content:center}
+.zp::before{content:"";position:absolute;inset:8% 12%;border-radius:40px;background:linear-gradient(150deg,var(--lav),#fff3d6);transform:rotate(-4deg);z-index:-1}
+.zr:nth-child(even) .zp::before{transform:rotate(4deg);background:linear-gradient(150deg,#dff1f2,var(--lav))}
+.phone{width:min(70vw,270px);padding:10px;border-radius:38px;background:#16121f;box-shadow:0 30px 60px rgba(48,32,74,.3),inset 0 0 0 2px #3b3350;transition:transform .5s}
+.phone img{display:block;width:100%;border-radius:30px}
+.zr:hover .phone{transform:translateY(-10px) rotate(-1.5deg)}
+.zt .ic{display:grid;place-items:center;width:58px;height:58px;margin-bottom:16px;border-radius:18px;font-size:28px;background:var(--lav)}
+.zt h3{font-size:clamp(28px,3.4vw,40px);color:var(--pur2);margin-bottom:10px}
+.zt p{margin:0 0 14px;color:var(--mut);font-size:17px}
+.zt ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.zt li{display:flex;gap:10px;font-weight:600}
+.zt li::before{content:"✓";flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--mint);color:var(--pur2);font-size:13px;font-weight:900}
+/* stair gallery */
+.sg{display:flex;align-items:flex-end;justify-content:center;gap:16px;padding:170px 0 0}
+.sg figure{margin:0;flex:0 1 190px;border-radius:26px;padding:7px;background:#16121f;box-shadow:0 20px 40px rgba(48,32,74,.25);transition:transform .5s cubic-bezier(.2,1,.3,1)}
+.sg figure img{display:block;width:100%;border-radius:20px}
+.sg figure:hover{transform:translateY(-16px) scale(1.04)!important}
+.sg figcaption{padding:8px 0 4px;text-align:center;color:#fff;font-weight:700;font-size:13px}
+.marq{overflow:hidden;padding:18px 0;margin-top:70px;border-block:1px solid var(--line);-webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.marq div{display:flex;gap:46px;width:max-content;animation:mq 34s linear infinite;font:800 24px/1 "Gemunu Libre",sans-serif;color:#b9aed0;white-space:nowrap}
+.marq span::before{content:"♞ ";color:var(--pur)}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* price */
+.bg2{background:var(--bg2)}
+.prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;max-width:860px;margin:0 auto;align-items:end}
+.price{padding:32px 28px;border-radius:26px;background:#fff;box-shadow:0 18px 40px rgba(48,32,74,.08),inset 0 0 0 1px var(--line)}
+.price.best{padding-top:46px;background:linear-gradient(160deg,var(--pur),var(--pur2));color:#fff;box-shadow:0 30px 60px rgba(114,81,163,.35)}
+.price .tagp{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--gold);color:var(--pur2);font-weight:800;font-size:12px}
+.price h3{font-size:26px;margin-top:8px}
+.price b.v{display:block;margin:10px 0 16px;font:800 50px/1 Poppins,sans-serif}
+.price:not(.best) b.v{color:var(--pur)}
+.price ul{list-style:none;padding:0;margin:0 0 22px}
+.price li{padding:8px 0;border-bottom:1px solid var(--line)}
+.price.best li{border-color:rgba(255,255,255,.15)}
+.price li::before{content:"✓  ";font-weight:900;color:var(--pur)}
+.price.best li::before{color:var(--gold)}
+.price .btn{width:100%}
+/* faq */
+.faq{max-width:780px;margin:0 auto;display:grid;gap:12px}
+details{border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .3s}
+details[open]{box-shadow:inset 0 0 0 2px var(--pur),0 12px 30px rgba(48,32,74,.08)}
+summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;cursor:pointer;list-style:none;font-weight:700;font-size:17px;color:var(--pur2)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--lav);color:var(--pur);font:700 20px/1 Poppins;transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:0;padding:0 20px 18px;color:var(--mut)}
+/* cta band */
+.band{position:relative;overflow:hidden;margin:0 max(4vw,18px);padding:60px 30px;border-radius:32px;text-align:center;color:#fff;background:linear-gradient(130deg,var(--pur2),var(--pur) 60%,#9a78cf)}
+.band::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(rgba(255,255,255,.05) 0 10deg,transparent 10deg 20deg);animation:spin 50s linear infinite;scale:2}
+@keyframes spin{to{transform:rotate(360deg)}}
+.band>*{position:relative}
+.band h2{font-size:clamp(32px,5vw,54px)}
+.band p{margin:10px auto 26px;max-width:560px;opacity:.85}
+.band .cta{justify-content:center;animation:none}
+/* footer */
+footer{padding:60px 0 34px;margin-top:80px;background:var(--bg2)}
+footer .wrap{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:30px}
+footer img.u{width:170px}
+footer h4{margin:0 0 10px;font-size:15px;color:var(--pur2)}
+footer a,footer p{display:block;margin:0 0 6px;color:var(--mut);text-decoration:none;font-size:14px}
+footer a:hover{color:var(--pur)}
+.copy{text-align:center;color:var(--mut);font-size:13px;margin-top:34px;padding-top:20px;border-top:1px solid var(--line)}
+/* reveal */
+.rv{opacity:0;transform:translateY(50px);transition:opacity .9s,transform .9s cubic-bezier(.2,.9,.25,1)}
+.rv.l{transform:translateX(-60px)}.rv.r{transform:translateX(60px)}.rv.s{transform:scale(.85)}
+.rv.in{opacity:1;transform:none}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:16px;background:rgba(29,23,48,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal.on{display:grid;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.sheet{position:relative;width:100%;max-width:420px;padding:28px 24px;border-radius:26px;background:#fff;box-shadow:0 40px 80px rgba(29,23,48,.3);animation:sheetIn .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes sheetIn{from{transform:translateY(40px) scale(.9);opacity:0}}
+.sheet .lg{display:block;width:120px;margin:0 auto 8px}
+.x{position:absolute;right:14px;top:14px;width:38px;height:38px;border:0;border-radius:50%;background:var(--bg2);color:var(--pur2);font:700 18px/1 system-ui;cursor:pointer}
+.tabs{display:flex;gap:6px;padding:5px;margin:6px 0 14px;border-radius:14px;background:var(--bg2)}
+.tabs button{flex:1;min-height:42px;border:0;border-radius:10px;background:none;font:700 15px/1 Poppins,sans-serif;color:var(--mut);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--pur2);box-shadow:0 4px 12px rgba(48,32,74,.1)}
+.f label{display:block;margin:10px 0 4px;font-weight:700;font-size:14px;color:var(--pur2)}
+.f input{width:100%;min-height:50px;padding:10px 14px;border:0;border-radius:12px;background:var(--bg2);color:var(--ink);font:500 16px/1.2 "Noto Sans Sinhala",Poppins,sans-serif;box-shadow:inset 0 0 0 1.5px var(--line);transition:box-shadow .2s}
+.f input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--pur);background:#fff}
+.f .btn{width:100%;margin-top:16px}
+.msg{min-height:22px;margin:10px 0 0;font-weight:700;font-size:14px;text-align:center}
+.msg.err{color:#c62a4a}.msg.ok{color:#1d8a5a}
+.forgot{display:block;margin:10px auto 0;border:0;background:none;color:var(--pur);font-weight:700;cursor:pointer}
+.prof{text-align:center}.prof h2{font-size:30px;color:var(--pur2)}
+.prof .ps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.prof .ps div{padding:12px 6px;border-radius:14px;background:var(--bg2);font-size:13px;color:var(--mut)}
+.prof .ps b{display:block;font:800 24px/1.1 Poppins,sans-serif;color:var(--pur)}
+#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+.toast{position:fixed;left:50%;bottom:24px;z-index:80;max-width:92vw;padding:12px 18px;border-radius:14px;background:var(--pur2);color:#fff;font-weight:600;text-align:center;box-shadow:0 14px 30px rgba(29,23,48,.3);transform:translate(-50%,150px);visibility:hidden;transition:transform .45s cubic-bezier(.2,1.3,.4,1),visibility 0s .45s}
+.toast.on{transform:translate(-50%,0);visibility:visible;transition:transform .45s cubic-bezier(.2,1.3,.4,1)}
+.uglnav{height:40px;width:auto;margin-inline-start:4px;filter:drop-shadow(0 4px 8px rgba(48,32,74,.2))}
+.uglband{display:flex;align-items:center;gap:26px;margin:70px auto 0;max-width:820px;padding:24px 30px;border-radius:26px;background:linear-gradient(120deg,#fffaf0,#f6f0ff);box-shadow:0 18px 40px rgba(48,32,74,.08),inset 0 0 0 1px var(--line)}
+.uglband img{width:170px;flex:none;filter:drop-shadow(0 10px 18px rgba(200,140,0,.3));animation:bob 5s ease-in-out infinite}
+.uglband h3{font:800 clamp(26px,3.6vw,40px)/1.1 Poppins,sans-serif;margin:4px 0}
+.uglband p{margin:0;color:var(--mut);font-weight:600}
+@media(max-width:640px){.uglband{flex-direction:column;text-align:center;gap:10px}.uglband img{width:140px}.uglnav{height:32px}}
+@media(max-width:960px){
+ .hero .wrap{grid-template-columns:1fr;text-align:center}.lead{margin-inline:auto}.cta,.trust{justify-content:center}
+ .steps3{height:auto;aspect-ratio:1/1.1;max-width:560px;width:100%;margin:10px auto 0}
+ .links{display:none}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat:nth-child(4){border:0}
+ .zr{grid-template-columns:1fr;gap:30px;text-align:center}.zr:nth-child(even) .zp{order:0}.zt .ic{margin-inline:auto}.zt ul{justify-items:center}
+ .sg figure:nth-child(n+5){display:none}
+ footer .wrap{grid-template-columns:1fr 1fr}footer .wrap>div:first-child{grid-column:1/-1}
+}
+@media(max-width:640px){
+ .stair{grid-template-columns:1fr;gap:26px}.sp:nth-child(2){margin:0 0 0 8%}.sp:nth-child(3){margin:0 0 0 16%}.hop{display:none}
+ .prices{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{border:0!important}
+ .navb .btn{padding:6px 12px;min-height:38px;font-size:13px}.brand span{display:none}
+ .sg{gap:8px}.sg figure{padding:4px;border-radius:16px}.sg figure img{border-radius:12px}.sg figcaption{font-size:10px}.sg figure:nth-child(n+4){display:none}.sg{padding-top:70px}
+ .pc{width:56px}.step-tag{font-size:12px;padding:6px 10px}
+ section{padding:70px 0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,h1.big .w{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="prog"></div><canvas id="cf"></canvas>
+
+<nav id="nav"><div class="wrap">
+ <a class="brand" href="#top"><img src="assets/icon-192.png" alt=""><span>Chess Sri Lanka</span></a><img class="uglnav" src="assets/ugl-logo.webp" alt="Unlimited Game Launcher">
+ <div class="links"><a href="#how">පටන් ගන්න</a><a href="#features">විශේෂාංග</a><a href="#screens">පින්තූර</a><a href="#price">මිල</a><a href="#faq">ප්‍රශ්න</a></div>
+ <div class="navb" id="authBtns"><button class="btn line sm" data-auth="login">Login</button><button class="btn sm" data-auth="register">Register</button></div>
+ <div id="userChip"><span class="av" id="ucAv">N</span><span id="ucName"></span><button class="btn line sm" id="ucOpen">Profile</button></div>
+</div></nav>
+
+<header class="hero" id="top">
+ <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="dots"></div>
+ <div class="wrap">
+  <div>
+   <span class="eyebrow"><img src="assets/ugl-logo.webp" alt="" style="width:34px;height:34px;object-fit:contain"><span class="ugn">Unlimited Game Launcher</span>&nbsp;ඉදිරිපත් කරයි</span>
+   <h1 class="big" id="h1"><span class="w">ශ්‍රී</span> <span class="w">ලංකික</span> <span class="w">අපේම</span> <span class="w hl en">Chess App</span> <span class="w">එක</span></h1>
+   <p class="lead">සිංහලෙන් කතා කරන ගුරුවරයා එක්ක චෙස් ඉගෙනගන්න. යාළුවෝ එක්ක සහ රට පුරා ක්‍රීඩකයෝ එක්ක තරග කරන්න. නගර 11ක arena වල ජයගන්න.</p>
+   <div class="cta">
+    <a class="btn" href="downloads/ChessSriLanka.apk" download="ChessSriLanka.apk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14"/></svg>Android App Download</a>
+    <button class="btn gold" id="installBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#30204A" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Phone එකට Install</button>
+    <a class="btn line" href="app/index.html">▶ Browser එකේ ක්‍රීඩා කරන්න</a>
+   </div>
+   <div class="trust"><span><b>✓</b> නොමිලේ ක්‍රීඩා කරන්න</span><span><b>✓</b> සිංහල · English · தமிழ்</span><span><b>✓</b> Online තරග</span></div>
+  </div>
+  <div class="steps3" id="steps3">
+   <figure class="pst p1" data-par="18"><img src="assets/poster1.webp" alt="Chess Sri Lanka poster — Play, Learn, Win"></figure>
+   <figure class="pst p2" data-par="-14"><img src="assets/poster2.webp" alt="Chess Sri Lanka poster — Play Now"></figure>
+   <span class="step-tag" style="left:-2%;top:56%">♟ <i>පියවර 1</i> · ඉගෙනගන්න</span>
+   <span class="step-tag" style="right:-2%;top:12%;animation-delay:-2s">🏆 <i>පියවර 2</i> · ජයගන්න</span>
+   <img class="pc" src="assets/pieces/gK.webp" alt="" style="left:46%;top:-30px">
+   <img class="pc" src="assets/pieces/bN.webp" alt="" style="left:-6%;bottom:2%;animation-delay:-2.5s">
+  </div>
+ </div>
+</header>
+
+<div class="wrap"><div class="stats rv">
+ <div class="stat"><b data-n="11">0</b><span>නගර Arena</span></div>
+ <div class="stat"><b data-n="23">0</b><span>පාඩම්</span></div>
+ <div class="stat"><b data-n="15">0</b><span>Board වර්ග</span></div>
+ <div class="stat"><b data-n="10">0</b><span>කෑලි කට්ටල</span></div>
+ <div class="stat"><b data-n="3">0</b><span>භාෂා</span></div>
+</div></div>
+
+<div class="wrap"><div class="uglband rv s"><img src="assets/ugl-logo.webp" alt="Unlimited Game Launcher"><div><span class="kick">ඉදිරිපත් කරන්නේ</span><h3 class="ugn">Unlimited Game Launcher</h3><p>PLAY MORE… ENJOY MORE… · ළඟදීම ඇප් රාශියක් ඔබ දෙසට!</p></div></div></div>
+
+<section id="how"><div class="wrap">
+ <div class="st rv"><span class="kick">පඩි 3යි</span><h2>පියවරෙන් පියවර පටන් ගන්න</h2><p>විනාඩියකින් ඔබේ phone එකේ චෙස් ක්‍රීඩා කරන්න පුළුවන්.</p></div>
+ <div class="stair">
+  <img class="hop" src="assets/pieces/gP.webp" alt="">
+  <div class="sp rv"><div class="n">1</div><h3>Download කරන්න</h3><p>"Android App Download" ඔබලා app එක ගන්න, නැත්නම් browser එකෙන්ම phone එකට install කරන්න.</p></div>
+  <div class="sp rv"><div class="n">2</div><h3>Register වෙන්න</h3><p>නම, email සහ OTP අංකයෙන් ලියාපදිංචි වෙන්න. කාසි 500ක් සහ මැණික් 3ක් නොමිලේ.</p></div>
+  <div class="sp rv"><div class="n">3</div><h3>ක්‍රීඩා කරලා ජයගන්න</h3><p>පරිගණකය, යාළුවෝ හෝ රට පුරා ක්‍රීඩකයෝ එක්ක තරග කරලා ත්‍යාග දිනාගන්න.</p></div>
+ </div>
+</div></section>
+
+<section id="features" class="bg2"><div class="wrap">
+ <div class="st rv"><span class="kick">විශේෂාංග</span><h2>ඇයි Chess Sri Lanka?</h2><p>ලංකාවේ අපිට ගැළපෙන විදිහට හදපු, සම්පූර්ණ සිංහල චෙස් අත්දැකීමක්.</p></div>
+ <div class="zz">
+  <div class="zr"><div class="zp rv l"><div class="phone"><img src="assets/shots/game.webp" alt="ක්‍රීඩා තිරය" loading="lazy"></div></div>
+   <div class="zt rv r"><div class="ic">🗣️</div><h3>කතා කරන සිංහල ගුරුවරයා</h3><p>මාලා හෝ රුවන් ඔබ ක්‍රීඩා කරද්දී සිංහලෙන් උපදෙස් දෙනවා. වැරදුණොත් හොඳම චලනය පෙන්නනවා.</p><ul><li>මට්ටම් 3ක පරිගණක විරුද්ධවාදී</li><li>තත්පර 15 චලන ඔරලෝසුව</li><li>පිරිමි හෝ ගැහැණු කටහඬ</li></ul></div></div>
+  <div class="zr"><div class="zp rv r"><div class="phone"><img src="assets/shots/arenas.webp" alt="Arena" loading="lazy"></div></div>
+   <div class="zt rv l"><div class="ic">🏙️</div><h3>නගර 11ක Arena තරග</h3><p>කොළඹ සිට ඇල්ල දක්වා නගර වල තරග කරන්න. ගාස්තුව ගෙවලා ජයගත්තොත් කාසි 100,000 දක්වා දිනාගන්න පුළුවන්.</p><ul><li>රට පුරා online ක්‍රීඩකයෝ</li><li>තත්පර 25ක ක්‍රීඩක සෙවීම</li><li>ලකුණු පුවරුව සහ ත්‍යාග</li></ul></div></div>
+  <div class="zr"><div class="zp rv l"><div class="phone"><img src="assets/shots/chat.webp" alt="Chat" loading="lazy"></div></div>
+   <div class="zt rv r"><div class="ic">💬</div><h3>යාළුවෝ එක්ක Chat</h3><p>පොඩි Room ID එකකින් යාළුවෙක්ට එකතු වෙන්න පුළුවන්. ක්‍රීඩා කරද්දී සිංහල වාක්‍ය, emoji සහ voice message යවන්න.</p><ul><li>Private room තරග</li><li>Voice message</li><li>ඉක්මන් පණිවිඩ</li></ul></div></div>
+  <div class="zr"><div class="zp rv r"><div class="phone"><img src="assets/shots/store.webp" alt="Store" loading="lazy"></div></div>
+   <div class="zt rv l"><div class="ic">💎</div><h3>Board සහ කෑලි Store එක</h3><p>Board 15ක් සහ රන්, දියමන්ති, ගිනි සහ අයිස් වගේ කෑලි කට්ටල 10ක් තියෙනවා. ජයගත්ත කාසි වලින් ඔබේ board එක ලස්සන කරගන්න.</p><ul><li>"චෙස් ශ්‍රී ලංකා" board එක නොමිලේ</li><li>දුර්ලභ සිට මිථ්‍යා දක්වා</li><li>කාසි සහ මැණික් මිලදී ගන්න</li></ul></div></div>
+ </div>
+</div></section>
+
+<section id="screens"><div class="wrap">
+ <div class="st rv"><span class="kick">පින්තූර</span><h2>App එක ඇතුළේ</h2><p>පඩි පෙළක් වගේ එකින් එක බලන්න.</p></div>
+ <div class="sg" id="sg"></div>
+</div>
+ <div class="marq"><div id="marq"></div></div>
+</section>
+
+<section id="price" class="bg2"><div class="wrap">
+ <div class="st rv"><span class="kick">මිල</span><h2>ක්‍රීඩා කරන්න සල්ලි ඕන නැහැ</h2><p>ඉගෙනගන්න කැමති අයට සම්පූර්ණ පාඨමාලාව එක් වරක් ගෙවලා ලබාගන්න පුළුවන්.</p></div>
+ <div class="prices">
+  <div class="price rv l"><h3>නොමිලේ</h3><b class="v">Rs 0</b><ul><li>පරිගණකය සමඟ මට්ටම් 3ම</li><li>යාළුවෝ එක්ක සහ online තරග</li><li>නගර 11ක arena</li><li>පළමු පාඩම් 3</li></ul><a class="btn line" href="#top">දැන්ම ගන්න</a></div>
+  <div class="price best rv r"><span class="tagp">ජනප්‍රියම</span><h3>සම්පූර්ණ පාඨමාලාව</h3><b class="v">Rs 1,250</b><ul><li>පාඩම් 23ම</li><li>ගුරුවරයාගේ කටහඬින් පාඩම්</li><li>කාර්යයන් සහ මේට් අභ්‍යාස</li><li>එක් වරක් ගෙවන්න — ජීවිත කාලයටම</li></ul><a class="btn gold" href="#top">පටන් ගන්න</a></div>
+ </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+ <div class="st rv"><span class="kick">ප්‍රශ්න</span><h2>නිතර අසන ප්‍රශ්න</h2></div>
+ <div class="faq">
+  <details class="rv"><summary>App එක නොමිලේද?</summary><p>ඔව්. පරිගණකය, යාළුවෝ සහ online තරග ඔක්කොම නොමිලේ. සම්පූර්ණ පාඨමාලාවට විතරක් Rs 1,250ක් එක් වරක් ගෙවන්න ඕන.</p></details>
+  <details class="rv"><summary>චෙස් කොහෙත්ම දන්නේ නැත්නම්?</summary><p>ප්‍රශ්නයක් නැහැ. පළමු පාඩම් 3 නොමිලේ. ගුරුවරයා කෑලි යන විදිහ මුල ඉඳන්ම සිංහලෙන් කියලා දෙනවා.</p></details>
+  <details class="rv"><summary>iPhone එකේ වැඩ කරනවද?</summary><p>ඔව්. Safari එකෙන් "Browser එකේ ක්‍රීඩා කරන්න" ඔබලා Share › "Add to Home Screen" කළාම app එකක් වගේ පාවිච්චි කරන්න පුළුවන්.</p></details>
+  <details class="rv"><summary>කාසි සහ මැණික් ගන්නේ කොහොමද?</summary><p>තරග දිනලා, දිනපතා තෑග්ගෙන් හෝ app එක ඇතුළේ PayHere හරහා මිලදී ගන්න පුළුවන්.</p></details>
+ </div>
+</div></section>
+
+<div class="band rv s"><h2>අදම ක්‍රීඩා කරන්න පටන් ගන්න!</h2><p>ශ්‍රී ලංකික අපේම Chess App එක දැන්ම download කරගන්න.</p>
+ <div class="cta"><a class="btn gold" href="downloads/ChessSriLanka.apk" download="ChessSriLanka.apk">⬇ Android App Download</a><button class="btn line" id="installBtn2">📲 Phone එකට Install</button></div></div>
+
+<footer><div class="wrap">
+ <div><img class="u" src="assets/ugl-logo.webp" alt="Unlimited Game Launcher"><p style="margin-top:10px"><b class="ugn" style="font-size:18px">Unlimited Game Launcher</b></p><p>PLAY MORE… ENJOY MORE… · ළඟදීම ඇප් රාශියක් ඔබ දෙසට!</p></div>
+ <div><h4>Chess Sri Lanka</h4><a href="#how">පටන් ගන්න</a><a href="#features">විශේෂාංග</a><a href="#price">මිල</a><a href="#faq">ප්‍රශ්න</a></div>
+ <div><h4>App එක</h4><a href="downloads/ChessSriLanka.apk" download="ChessSriLanka.apk">Android Download</a><a href="app/index.html">Browser එකේ ක්‍රීඩා කරන්න</a><a href="#" data-auth="login">Login</a><a href="#" data-auth="register">Register</a><a href="privacy.html">Privacy Policy</a><a href="delete-account.html">ගිණුම මකන්න</a></div>
+</div><p class="copy">© <span id="yr"></span> Unlimited Game Launcher · Chess Sri Lanka</p></footer>
+
+<div class="modal" id="mAuth"><div class="sheet">
+ <button class="x" data-close aria-label="close">✕</button>
+ <img class="lg" src="assets/app-logo.webp" alt="">
+ <div class="tabs"><button data-tab="login">Login</button><button data-tab="register">Register</button></div>
+ <form class="f" id="fLogin">
+  <label for="liMail">Email</label><input id="liMail" type="email" autocomplete="email" required placeholder="name@gmail.com">
+  <button class="btn" type="submit">ඉලක්කම් 6ක කේතය එවන්න</button>
+ </form>
+ <form class="f" id="fReg" hidden>
+  <label for="rgName">ඔබේ නම</label><input id="rgName" maxlength="16" required placeholder="Nimal">
+  <label for="rgMail">Email</label><input id="rgMail" type="email" autocomplete="email" required placeholder="name@gmail.com">
+  <button class="btn" type="submit">Register වෙන්න — කේතය එවන්න</button>
+ </form>
+ <form class="f" id="fCode" hidden>
+  <label for="cdIn">Email එකට ආපු ඉලක්කම් 6ක කේතය</label><input id="cdIn" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="123456" style="letter-spacing:8px;font-size:22px;text-align:center">
+  <button class="btn" type="submit">තහවුරු කරන්න</button>
+  <button class="forgot" type="button" id="cdBack">← වෙනත් email එකක්</button>
+ </form>
+ <p class="msg" id="aMsg" role="status"></p>
+</div></div>
+<div class="modal" id="mProf"><div class="sheet prof">
+ <button class="x" data-close aria-label="close">✕</button>
+ <img class="lg" src="assets/app-logo.webp" alt="">
+ <h2 id="pfName"></h2><p id="pfMail" style="color:var(--mut);margin:4px 0"></p>
+ <div class="ps"><div><b id="pfCoins">0</b>කාසි</div><div><b id="pfWins">0</b>ජය</div><div><b id="pfRate">1000</b>Rating</div></div>
+ <a class="btn" href="app/index.html" style="width:100%">▶ ක්‍රීඩා කරන්න</a>
+ <button class="btn line" id="logout" style="width:100%;margin-top:10px">Logout</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* Supabase: paste the "anon public" key (Project Settings > API). Never the service_role key. */
+const SUPA={url:"https://phduqttimwmazijjibnf.supabase.co",key:"sb_publishable_wLMKF83_QSXrpUnipa80vg_Ms0w9ijr"};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$("#yr").textContent=new Date().getFullYear();
+$$("#h1 .w").forEach((w,i)=>w.style.animationDelay=(.12+i*.12)+"s");
+/* stair gallery */
+const SH=[["home","Home"],["game","ක්‍රීඩාව"],["arenas","Arena"],["search","සෙවීම"],["win","ජය"],["rank","ලකුණු"],["lessons","පාඩම්"]];
+$("#sg").innerHTML=SH.map((s,i)=>`<figure class="rv" style="transform:translateY(${-i*26}px)"><img src="assets/shots/${s[0]}.webp" alt="${s[1]}" loading="lazy"><figcaption>${s[1]}</figcaption></figure>`).join("");
+$$("#sg figure").forEach((f,i)=>{f.dataset.y=-i*26;f.style.transitionDelay=(i*.09)+"s"});
+const cities=["කොළඹ","දඹුල්ල","අනුරාධපුරය","ගාල්ල","දකුණු පළාත","යාපනය","ත්‍රිකුණාමලය","මහනුවර","සීගිරිය","නුවරඑළිය","ඇල්ල"];
+$("#marq").innerHTML=[...cities,...cities].map(c=>`<span>${c}</span>`).join("");
+/* reveal + counters */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.classList.add("in");if(el.dataset.y)el.style.transform=`translateY(${el.dataset.y}px)`;
+ el.querySelectorAll("b[data-n]").forEach(b=>{const n=+b.dataset.n,t0=performance.now();const f=t=>{const q=Math.min(1,(t-t0)/1400);b.textContent=Math.round(n*(1-Math.pow(1-q,3)));if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)});io.unobserve(el)}),{threshold:.15});
+$$(".rv").forEach(el=>io.observe(el));
+$$(".stair .sp").forEach((el,i)=>el.style.transitionDelay=(i*.18)+"s");
+/* scroll: nav shadow, progress, poster parallax */
+const nav=$("#nav"),pr=$("#prog"),ps=$$(".pst");let tk=0;
+addEventListener("scroll",()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const y=scrollY;nav.classList.toggle("sc",y>10);pr.style.width=(y/(document.documentElement.scrollHeight-innerHeight)*100)+"%";ps.forEach(p=>p.style.translate=`0 ${y*(+p.dataset.par)/100}px`)})},{passive:true});
+addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;$$(".pc").forEach((p,i)=>p.style.translate=`${x*(20+i*14)}px ${y*(20+i*14)}px`)},{passive:true});
+/* toast + confetti */
+let tT;function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>e.classList.remove("on"),3400)}
+const CF=$("#cf"),cg=CF.getContext("2d");let cps=[],craf=0;
+function confetti(){CF.width=innerWidth;CF.height=innerHeight;const C=["#7251A3","#FFD166","#A8DADC","#E6D5F7","#30204A","#e8336f"];for(let i=0;i<150;i++)cps.push({x:innerWidth/2,y:innerHeight*.4,vx:(Math.random()-.5)*16,vy:-Math.random()*14-4,r:Math.random()*6,s:5+Math.random()*7,c:C[i%6],l:1});if(!craf)loop()}
+function loop(){cg.clearRect(0,0,CF.width,CF.height);cps=cps.filter(p=>p.l>0);for(const p of cps){p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.vx*=.99;p.r+=.2;p.l-=.008;cg.save();cg.globalAlpha=Math.max(p.l,0);cg.translate(p.x,p.y);cg.rotate(p.r);cg.fillStyle=p.c;cg.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cg.restore()}craf=cps.length?requestAnimationFrame(loop):0}
+/* install as an app (PWA) */
+let deferred=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e});
+function install(){if(deferred){deferred.prompt();deferred.userChoice.finally(()=>deferred=null)}else{location.href="app/index.html";setTimeout(()=>toast("Browser menu (⋮) › \"Add to Home screen\" / \"Install app\" ඔබන්න"),400)}}
+$("#installBtn").onclick=install;$("#installBtn2").onclick=install;
+/* APK link: tell people if the file isn't uploaded yet */
+$$('a[href$=".apk"]').forEach(a=>a.addEventListener("click",async e=>{try{const r=await fetch(a.href,{method:"HEAD"});if(!r.ok)throw 0}catch(_){e.preventDefault();toast("Android APK එක ළඟදීම! දැනට \"Phone එකට Install\" හෝ \"Browser එකේ ක්‍රීඩා කරන්න\" පාවිච්චි කරන්න.")}}));
+/* auth */
+const open=id=>$("#"+id).classList.add("on"),close=id=>$("#"+id).classList.remove("on");
+$$("[data-close]").forEach(b=>b.onclick=()=>b.closest(".modal").classList.remove("on"));
+$$(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("on")}));
+function tab(t){if($("#fCode"))$("#fCode").hidden=true;$$(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));$("#fLogin").hidden=t!=="login";$("#fReg").hidden=t!=="register";msg("")}
+$$(".tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$$("[data-auth]").forEach(b=>b.onclick=e=>{e.preventDefault();tab(b.dataset.auth);open("mAuth")});
+function msg(m,ok){const e=$("#aMsg");e.textContent=m;e.className="msg"+(m?(ok?" ok":" err"):"")}
+let SB=null;function sb(){if(!SB&&SUPA.key&&window.supabase)SB=window.supabase.createClient(SUPA.url,SUPA.key);return SB}
+const NOKEY="Login පද්ධතිය සම්බන්ධ කරමින් පවතී — ටික වෙලාවකින් නැවත උත්සාහ කරන්න.";
+let codeMail="",codeBusy=false;
+async function sendCode(m,nick){if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(m))return msg("නිවැරදි email එකක් දාන්න");if(!sb())return msg(NOKEY);
+ msg("කේතය එවමින්…",true);const {error}=await SB.auth.signInWithOtp({email:m,options:{shouldCreateUser:true,data:nick?{nick,lang:"si"}:{lang:"si"}}});
+ if(error)return msg(error.status===429?"ඉක්මනින් වැඩිපුර උත්සාහ කළා. විනාඩියකින් ආයෙත් උත්සාහ කරන්න.":"කේතය එවන්න බැරි වුණා. Email එක බලන්න.");
+ codeMail=m.toLowerCase();$("#fLogin").hidden=$("#fReg").hidden=true;$("#fCode").hidden=false;$(".tabs").style.display="none";$("#cdIn").value="";$("#cdIn").focus();msg(m+" වෙත කේතය යැව්වා ✉️",true)}
+$("#fReg").addEventListener("submit",e=>{e.preventDefault();const n=$("#rgName").value.trim();if(n.length<2)return msg("අකුරු 2ක් හෝ වැඩි නමක් දාන්න");sendCode($("#rgMail").value.trim(),n)});
+$("#fLogin").addEventListener("submit",e=>{e.preventDefault();sendCode($("#liMail").value.trim(),"")});
+$("#fCode").addEventListener("submit",async e=>{e.preventDefault();const v=$("#cdIn").value.replace(/\D/g,"");if(v.length!==6||codeBusy)return msg("ඉලක්කම් 6ම දාන්න");codeBusy=true;
+ try{const {data,error}=await SB.auth.verifyOtp({email:codeMail,token:v,type:"email"});if(error||!data.user)return msg("කේතය වැරදියි හෝ කල් ඉකුත් වෙලා");
+  close("mAuth");confetti();toast("සාර්ථකව ඇතුළු වුණා! 🎉");try{SB.functions.invoke("mailer",{body:{type:"welcome",lang:"si"}})}catch(_){}}finally{codeBusy=false}});
+$("#cdBack").onclick=()=>{$("#fCode").hidden=true;$(".tabs").style.display="";tab("login")};
+async function showUser(u){if(!u){$("#userChip").classList.remove("on");$("#authBtns").style.display="";return}
+ $("#authBtns").style.display="none";$("#userChip").classList.add("on");let nick=(u.user_metadata&&u.user_metadata.nick)||u.email.split("@")[0],row=null;
+ try{const r=await SB.from("profiles").select("nick,coins,wins,rating").eq("id",u.id).maybeSingle();row=r.data}catch(_){}
+ if(row&&row.nick)nick=row.nick;$("#ucName").textContent=nick;$("#ucAv").textContent=nick[0].toUpperCase();$("#pfName").textContent=nick;$("#pfMail").textContent=u.email;
+ $("#pfCoins").textContent=row?Number(row.coins).toLocaleString():"500";$("#pfWins").textContent=row?row.wins:0;$("#pfRate").textContent=row?row.rating:1000}
+$("#ucOpen").onclick=()=>open("mProf");
+$("#logout").onclick=async()=>{if(SB)await SB.auth.signOut();close("mProf");showUser(null);toast("Logout වුණා")};
+(function boot(){let n=0;const go=async()=>{if(sb()){const {data}=await SB.auth.getSession();showUser(data.session&&data.session.user);SB.auth.onAuthStateChange((_e,s)=>showUser(s&&s.user))}else if(SUPA.key&&++n<20)setTimeout(go,400)};addEventListener("load",go)})();
+}
+</script>
+</body>
+</html>
