@@ -1,0 +1,38 @@
+{
+  "name": "Chess Sri Lanka — චෙස් ශ්‍රී ලංකා",
+  "short_name": "චෙස්",
+  "description": "සිංහලෙන් චෙස් ඉගෙනගන්න, ක්‍රීඩා කරන්න, ජයගන්න. Unlimited Game Launcher.",
+  "start_url": "./app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1f1785",
+  "theme_color": "#2a1f9c",
+  "lang": "si",
+  "icons": [
+    {
+      "src": "app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./app.html",
+  "categories": [
+    "games",
+    "education",
+    "sports"
+  ]
+}
