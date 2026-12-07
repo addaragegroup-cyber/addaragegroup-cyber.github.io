@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "lk.chesssrilanka.app",
+    "sha256_cert_fingerprints": ["59:11:09:35:BA:6C:35:DD:75:97:B1:D1:69:E7:5F:C6:38:28:1A:33:EA:59:4D:8C:84:D2:C0:28:E9:C2:CA:F6"]
+  }
+}]
