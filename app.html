@@ -1207,6 +1207,41 @@ body.tilt #gBoard .frame.swing{animation:camsw .9s cubic-bezier(.6,.05,.3,1)}@ke
 </style>
 </head>
 <body data-bt="wood">
+<!-- ===== Christmas season effects (auto: CFG.xmasFrom .. CFG.xmasTo, admin switch xmasOn) ===== -->
+<style>
+#xSnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:35;display:none}
+body.xmas #xSnow{display:block}
+body.xmas.gameon #xSnow{opacity:.45}
+.xlights{position:fixed;left:0;right:0;top:0;height:30px;pointer-events:none;z-index:21;display:none}
+body.xmas.homeon .xlights{display:block}
+.xlights svg{width:100%;height:30px;display:block}
+.xlights .bl{animation:xTw 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes xTw{0%,100%{opacity:1;filter:drop-shadow(0 0 5px currentColor)}50%{opacity:.35;filter:none}}
+.xban{display:none;position:relative;overflow:hidden;width:calc(100% - 4px);max-width:420px;margin:2px auto 10px;padding:12px 14px 12px 62px;border-radius:18px;border:2px solid #f5c84c;
+ background:linear-gradient(120deg,#b3122e 0%,#d8233f 45%,#0f7a3c 100%);color:#fff;text-align:left;box-shadow:0 6px 18px rgba(179,18,46,.45),inset 0 1px 0 rgba(255,255,255,.35);font:inherit;cursor:pointer}
+body.xmas .xban{display:block}
+.xban:active{transform:scale(.97)}
+.xban b{display:block;font-size:17px;letter-spacing:.2px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.xban small{display:block;font-size:12.5px;opacity:.95;margin-top:2px}
+.xban .xt{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:38px;animation:xBob 2.4s ease-in-out infinite;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.xban::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:xShine 3.5s ease-in-out infinite}
+.xban .xsn{position:absolute;right:8px;top:4px;font-size:13px;opacity:.85;letter-spacing:4px}
+@keyframes xBob{0%,100%{transform:translateY(-50%) rotate(-6deg)}50%{transform:translateY(-58%) rotate(6deg)}}
+@keyframes xShine{0%{left:-60%}55%,100%{left:130%}}
+.xsanta{position:fixed;top:44px;left:-260px;z-index:36;pointer-events:none;font-size:30px;white-space:nowrap;display:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+body.xmas.homeon .xsanta.go{display:block;animation:xFly 9s linear forwards}
+.xsanta i{font-style:normal;display:inline-block;animation:xHop .5s ease-in-out infinite alternate}
+.xsanta i:nth-child(2){animation-delay:.15s}
+.xsanta .tr{font-size:16px;opacity:.9;letter-spacing:2px}
+@keyframes xFly{0%{left:-260px;transform:translateY(0)}25%{transform:translateY(-14px)}50%{transform:translateY(8px)}75%{transform:translateY(-10px)}100%{left:110%;transform:translateY(0)}}
+@keyframes xHop{to{transform:translateY(-5px)}}
+.xp{position:fixed;z-index:72;pointer-events:none;font-size:26px;will-change:transform,opacity}
+@media (prefers-reduced-motion:reduce){.xban::after,.xlights .bl,.xban .xt{animation:none}}
+</style>
+<canvas id="xSnow" aria-hidden="true"></canvas>
+<div class="xlights" aria-hidden="true"></div>
+<div class="xsanta" aria-hidden="true"><span class="tr">✨✨✨</span><i>🦌</i><i>🦌</i><span>🛷</span><span>🎅</span></div>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <defs>
   <linearGradient id="gW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#f6ead2"/><stop offset="1" stop-color="#c4ab80"/></linearGradient>
@@ -3021,6 +3056,68 @@ try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude|clau
  const f=n=>{const q=Math.min(1,(n-t0)/D1);$("#orb1 .orbp").textContent=Math.round((1-Math.pow(1-q,2))*100)+"%";if(q<1)requestAnimationFrame(f);else{$(".sp1").classList.add("out");
   setTimeout(()=>{$(".sp2").classList.add("in");const t1=performance.now();const g=n=>{const r=Math.min(1,(n-t1)/1400);$("#orb2 .orbp").textContent=Math.round(r*100)+"%";if(r<1)requestAnimationFrame(g);else{$("#orb2 .orbp").textContent="✓";$("#tapGo").classList.add("on")}};requestAnimationFrame(g)},380)}};requestAnimationFrame(f)})();
 $("#tapGo").onclick=()=>{$("#tapGo").classList.remove("on");ac();loadTrack.pre();SFX.brand();setTimeout(musicStart,1600);setTimeout(()=>{if(!S.reg){if(!S.lang){S.lang="si";LS.set("lang","si");applyLang()}openReg()}else if(!S.lang)go("langScr");else go("home")},900)};
+
+/* ===== Christmas season ===== */
+
+(function(){
+ if(typeof CFG_DEF==="object"){if(CFG_DEF.xmasOn===undefined)CFG_DEF.xmasOn=true;CFG_DEF.xmasFrom=CFG_DEF.xmasFrom||"2026-12-08";CFG_DEF.xmasTo=CFG_DEF.xmasTo||"2026-12-25"}
+ const q=new URLSearchParams(location.search).get("xmas");          // ?xmas=1 forces it on (for testing)
+ const pad=n=>(n<10?"0":"")+n, today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+ const C=()=>Object.assign({xmasOn:true,xmasFrom:"2026-12-08",xmasTo:"2026-12-25"},typeof CFG==="object"?CFG:{});
+ const active=()=>{if(q==="1")return true;if(q==="0")return false;const c=C(),d=today();return c.xmasOn!==false&&d>=c.xmasFrom&&d<=c.xmasTo};
+ const L=()=>{try{return S.lang||"si"}catch(e){return"si"}};
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+ /* ---- lights garland ---- */
+ function lights(){const w=Math.max(360,innerWidth),n=Math.round(w/34),cols=["#ff3b3b","#ffd23f","#3bff7a","#3bb4ff","#ff7af0"];
+  let p="M0 6",b="";for(let i=0;i<=n;i++){const x=i*w/n;p+=` Q${x-w/n/2} 22 ${x} 6`}
+  for(let i=0;i<n;i++){const x=(i+.5)*w/n,c=cols[i%5];b+=`<g class="bl" style="color:${c};animation-delay:${(i%5)*.3}s"><rect x="${x-2.5}" y="12" width="5" height="4" rx="1" fill="#2d5a2d"/><ellipse cx="${x}" cy="21" rx="4.6" ry="6.2" fill="${c}"/><ellipse cx="${x-1.4}" cy="19" rx="1.3" ry="2" fill="#fff" opacity=".7"/></g>`}
+  document.querySelector(".xlights").innerHTML=`<svg viewBox="0 0 ${w} 30" preserveAspectRatio="none"><path d="${p}" fill="none" stroke="#1e3b1e" stroke-width="2"/>${b}</svg>`}
+
+ /* ---- snow ---- */
+ const cv=document.getElementById("xSnow"),cx=cv.getContext("2d");let fl=[],run=false,raf=0,W=0,H=0,dpr=1;
+ function size(){dpr=Math.min(1.5,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  const n=reduce?18:Math.min(90,Math.round(W*H/8000));fl=[];for(let i=0;i<n;i++)fl.push(mk(true))}
+ function mk(any){const z=Math.random();return{x:Math.random()*W,y:any?Math.random()*H:-10,r:1+z*3.2,s:.35+z*1.1,a:Math.random()*6.28,w:.4+Math.random()*1.2,o:.45+z*.5}}
+ function tick(){cx.clearRect(0,0,W,H);for(const f of fl){f.y+=f.s;f.a+=.012*f.w;f.x+=Math.sin(f.a)*.6;if(f.y>H+6||f.x<-10||f.x>W+10)Object.assign(f,mk(false));
+   cx.globalAlpha=f.o;cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.283);cx.fillStyle="#fff";cx.fill();if(f.r>3){cx.globalAlpha=f.o*.35;cx.beginPath();cx.arc(f.x,f.y,f.r*2.2,0,6.283);cx.fill()}}
+  cx.globalAlpha=1;raf=requestAnimationFrame(tick)}
+ function start(){if(run)return;run=true;size();raf=requestAnimationFrame(tick)}
+ function stop(){run=false;cancelAnimationFrame(raf);cx.clearRect(0,0,W,H)}
+ addEventListener("resize",()=>{if(run){size();lights()}});
+ document.addEventListener("visibilitychange",()=>{if(!document.body.classList.contains("xmas"))return;document.hidden?stop():start()});
+
+ /* ---- home banner ---- */
+ const TXT={si:["සුබ නත්තලක්!","නත්තලට තව දවස් {n}යි ⛄ · ඔබලා බලන්න 🎁","අද නත්තල් දිනය! 🎅 ඔබලා බලන්න 🎁"],
+  en:["Merry Christmas!","{n} days to Christmas ⛄ · Tap for a surprise 🎁","It's Christmas Day! 🎅 Tap for a surprise 🎁"],
+  ta:["இனிய கிறிஸ்துமஸ்!","கிறிஸ்துமஸுக்கு இன்னும் {n} நாட்கள் ⛄ · தொடவும் 🎁","இன்று கிறிஸ்துமஸ்! 🎅 தொடவும் 🎁"]};
+ function banner(){let b=document.getElementById("xBan");const home=document.getElementById("home");if(!home)return;
+  if(!b){b=document.createElement("button");b.id="xBan";b.className="xban";b.type="button";b.onclick=burst;const cr=home.querySelector(".crest");cr?cr.after(b):home.prepend(b)}
+  const T=TXT[L()]||TXT.si,d=new Date(),xd=new Date(d.getFullYear(),11,25),n=Math.max(0,Math.round((xd-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5));
+  b.innerHTML=`<span class="xt">🎄</span><span class="xsn">❄ ❄</span><b>${T[0]}</b><small>${(n===0?T[2]:T[1]).replace("{n}",n)}</small>`}
+
+ /* ---- gift burst ---- */
+ function burst(e){try{SFX.ok()}catch(_){}const r=(e&&e.currentTarget||document.getElementById("xBan")).getBoundingClientRect(),cx0=r.left+r.width/2,cy0=r.top+r.height/2,
+  em=["🎁","⭐","❄️","🎄","🔔","🍬","✨","🎅"];for(let i=0;i<26;i++){const p=document.createElement("span");p.className="xp";p.textContent=em[i%em.length];
+   p.style.left=cx0+"px";p.style.top=cy0+"px";document.body.appendChild(p);const a=Math.random()*6.283,v=90+Math.random()*170,dx=Math.cos(a)*v,dy=Math.sin(a)*v-120;
+   p.animate([{transform:"translate(-50%,-50%) scale(.4) rotate(0)",opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1.15) rotate(${(Math.random()-.5)*360}deg)`,opacity:1,offset:.55},
+    {transform:`translate(calc(-50% + ${dx*1.2}px),calc(-50% + ${dy+260}px)) scale(.8) rotate(${(Math.random()-.5)*540}deg)`,opacity:0}],{duration:1500+Math.random()*700,easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish=()=>p.remove()}}
+
+ /* ---- santa fly-by ---- */
+ let sT=0;function santa(){clearTimeout(sT);const s=document.querySelector(".xsanta");if(!document.body.classList.contains("xmas"))return;
+  if(!reduce&&document.body.classList.contains("homeon")&&!document.hidden){s.classList.remove("go");void s.offsetWidth;s.classList.add("go")}sT=setTimeout(santa,28000+Math.random()*14000)}
+
+ /* ---- on/off ---- */
+ let on=false;function xmas(){const a=active();if(a===on){if(a)banner();return}on=a;document.body.classList.toggle("xmas",a);
+  if(a){lights();banner();start();sT=setTimeout(santa,3500);if(today().endsWith("-12-25")&&localStorage.getItem("csl_xday")!==today()){localStorage.setItem("csl_xday",today());setTimeout(()=>{if(document.getElementById("xBan"))burst()},2500)}}
+  else{stop();clearTimeout(sT)}}
+ window.xmasCheck=xmas;
+ try{const _ac=applyCfg;applyCfg=function(){const r=_ac.apply(this,arguments);try{xmas();banner()}catch(e){}return r}}catch(e){}
+ try{const _rh=renderHome;renderHome=function(){const r=_rh.apply(this,arguments);try{if(on)banner()}catch(e){}return r}}catch(e){}
+ setInterval(xmas,60000);
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",xmas);else xmas();
+})();
+
 }
 </script>
 </body>
