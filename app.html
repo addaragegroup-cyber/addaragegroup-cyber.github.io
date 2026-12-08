@@ -3259,14 +3259,16 @@ $("#tapGo").onclick=()=>{$("#tapGo").classList.remove("on");ac();loadTrack.pre()
   document.getElementById("nfTx").textContent=T[0];document.getElementById("nfOn").textContent=T[1];b.style.display="flex";
   document.getElementById("nfOn").onclick=async()=>{b.style.display="none";try{const r=await Notification.requestPermission();if(r==="granted"){await subscribe();try{toast("🔔 ✓")}catch(e){}}}catch(e){}};
   document.getElementById("nfNo").onclick=()=>{b.style.display="none";LS.set("nfNo",Date.now()+7*864e5)}}
+ function showMsg(m){const seen=LS.get("bcSeen",0);if(!m||m.id<=seen)return;LS.set("bcSeen",m.id);document.getElementById("bcT").textContent=m.title;document.getElementById("bcB").textContent=m.body;document.getElementById("bcOk").textContent=(TXT[L()]||TXT.si)[2];
+   const M=document.getElementById("bcM");M.style.display="flex";try{SFX.pop()}catch(e){}document.getElementById("bcOk").onclick=()=>{M.style.display="none"}}
  async function popup(){try{if(!SB&&!sbInit())return;const {data,error}=await SB.rpc("latest_broadcast");if(error||!data||!data.length)return;const m=data[0];
-   const seen=LS.get("bcSeen",0);if(m.id<=seen)return;if(!seen&&Date.parse(m.at)<Date.now()-2*864e5){LS.set("bcSeen",m.id);return}
-   LS.set("bcSeen",m.id);document.getElementById("bcT").textContent=m.title;document.getElementById("bcB").textContent=m.body;document.getElementById("bcOk").textContent=(TXT[L()]||TXT.si)[2];
-   const M=document.getElementById("bcM");M.style.display="flex";try{SFX.pop()}catch(e){}document.getElementById("bcOk").onclick=()=>{M.style.display="none"}}catch(e){}}
- function boot(){setTimeout(()=>{try{if(!S.reg)return}catch(e){return}popup();
+   const seen=LS.get("bcSeen",0);if(m.id<=seen)return;if(!seen&&Date.parse(m.at)<Date.now()-2*864e5){LS.set("bcSeen",m.id);return}showMsg(m)}catch(e){}}
+ /* live: a new message shows at once on every open app */
+ let live=null;function listen(){try{if(live||(!SB&&!sbInit()))return;live=SB.channel("csl-bc").on("postgres_changes",{event:"INSERT",schema:"public",table:"broadcasts"},p=>{try{showMsg(p.new)}catch(e){}}).subscribe()}catch(e){live=null}}
+ function boot(){setTimeout(()=>{try{if(!S.reg)return}catch(e){return}popup();listen();
    if(can()&&Notification.permission==="granted"&&!LS.get("pushOk",""))subscribe();else setTimeout(bar,6000)},5000)}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
- setInterval(popup,10*60000);
+ setInterval(popup,3*60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){popup();listen()}});
 })();
 
 }

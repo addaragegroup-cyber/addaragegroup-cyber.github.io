@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="si" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5b2bd6">
+<title>📢 Chess Sri Lanka — Message</title>
+<link rel="icon" href="admin-icon-192.png">
+<link rel="apple-touch-icon" href="admin-icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Noto Sans Sinhala","Iskoola Pota",system-ui,sans-serif;color:#fff;
+ background:radial-gradient(120% 80% at 10% 0,#ff6bb0 0,transparent 55%),radial-gradient(120% 80% at 100% 20%,#3bb4ff 0,transparent 50%),linear-gradient(160deg,#5b2bd6,#2a1f6b 70%);padding:18px 14px 40px}
+.w{max-width:520px;margin:0 auto}
+h1{font-size:26px;margin:6px 0 2px;text-align:center}
+.sub{text-align:center;opacity:.9;margin:0 0 16px;font-size:14px}
+.card{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.28);border-radius:22px;padding:16px;margin:12px 0;backdrop-filter:blur(6px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+label{display:block;font-weight:700;margin:10px 0 6px;font-size:15px}
+input,textarea{width:100%;font:inherit;font-size:17px;border:0;border-radius:14px;padding:14px;background:#fff;color:#2a1f6b;outline:3px solid transparent}
+input:focus,textarea:focus{outline-color:#ffd23f}
+textarea{min-height:120px;resize:vertical}
+.pin{text-align:center;letter-spacing:10px;font-size:26px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;margin-top:14px;font:inherit;font-size:19px;font-weight:800;cursor:pointer;color:#4a2400;
+ background:linear-gradient(180deg,#ffe07a,#f5b81c);box-shadow:0 5px 0 #b77d00}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b77d00}
+.btn:disabled{opacity:.6}
+.msg{min-height:22px;margin:10px 0 0;font-weight:700;text-align:center}
+.err{color:#ffd0d0}.ok{color:#b8ffcf}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:0;border-radius:999px;padding:8px 12px;font:inherit;font-size:13.5px;background:rgba(255,255,255,.22);color:#fff;cursor:pointer}
+.stat{display:flex;gap:10px}.stat div{flex:1;background:rgba(0,0,0,.18);border-radius:16px;padding:10px;text-align:center}.stat b{display:block;font-size:26px}
+.h{background:rgba(0,0,0,.18);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:14px}.h b{color:#ffd23f}
+.cnt{text-align:right;font-size:12px;opacity:.85;margin-top:4px}
+.out{background:none;border:0;color:#fff;opacity:.8;text-decoration:underline;font:inherit;display:block;margin:14px auto 0;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="w">
+ <h1>📢 Message යවන්න</h1>
+ <p class="sub">Chess Sri Lanka app එක තියෙන හැමෝටම එකපාරටම</p>
+
+ <!-- login -->
+ <form class="card" id="lf">
+  <label for="pin">🔐 Admin PIN</label>
+  <input class="pin" id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="10" placeholder="••••••">
+  <button class="btn" type="submit">ඇතුළු වෙන්න</button>
+  <p class="msg" id="lm"></p>
+ </form>
+
+ <!-- send -->
+ <div id="app" hidden>
+  <div class="card stat"><div><b id="sPh">–</b>📱 Notifications ON phones</div><div><b id="sLast">–</b>📨 අන්තිම message එක ගියේ</div></div>
+  <form class="card" id="sf">
+   <label for="t">මාතෘකාව</label>
+   <input id="t" maxlength="60" value="♟️ Chess Sri Lanka">
+   <label for="b">පණිවිඩය</label>
+   <textarea id="b" maxlength="240" placeholder="මෙතන ලියන්න…"></textarea>
+   <div class="cnt"><span id="n">0</span>/240</div>
+   <div class="chips" id="quick"></div>
+   <button class="btn" id="go" type="submit">📢 දැන්ම හැමෝටම යවන්න</button>
+   <p class="msg" id="sm"></p>
+  </form>
+  <div class="card"><b>🕘 කලින් යවපු messages</b><div id="hist"></div></div>
+  <button class="out" id="out" type="button">Logout</button>
+ </div>
+</div>
+<script>
+const SUPA={url:"https://phduqttimwmazijjibnf.supabase.co",key:"sb_publishable_wLMKF83_QSXrpUnipa80vg_Ms0w9ijr"};
+const $=s=>document.querySelector(s);let SB=null;
+const QUICK=["🏆 අද රෑ 8ට විශේෂ තරගාවලියක්! එකතු වෙන්න ♟️","🎁 අද app එක open කරන හැමෝටම තෑග්ගක්!","🚀 අලුත් update එකක් ආවා! අලුත් දේවල් බලන්න","🎄 සුබ නත්තලක්! Chess Sri Lanka පවුලෙන් 🎅","🪷 සුබ වෙසක් මංගල්‍යයක් වේවා! 🏮"];
+const esc=s=>String(s).replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+function nice(e){const t=String(e&&e.message||e||"");if(!navigator.onLine||/fetch|network/i.test(t))return"📶 Internet එක බලලා ආයෙත් try කරන්න";if(/VAPID/.test(t))return"⚠️ Server එකේ notification keys දාලා නෑ";if(/admin|403/.test(t))return"🔒 ආයෙත් PIN එකෙන් ඇතුළු වෙන්න";if(/not found|404|Function/i.test(t))return"⚠️ push-send function එක server එකේ නෑ";return"❌ වැඩේ වුණේ නැහැ. ආයෙත් try කරන්න."}
+async function stats(){try{const {data,error}=await SB.rpc("push_stats");if(error)throw error;if(!data){show(false);return}
+ $("#sPh").textContent=data.phones;const L=data.last||[];$("#sLast").textContent=L.length?L[0].sent:"–";
+ $("#hist").innerHTML=L.length?L.map(m=>`<div class="h"><b>${esc(m.title)}</b> · 📱${m.sent} · ${new Date(m.at).toLocaleString("si-LK")}<br>${esc(m.body)}</div>`).join(""):'<p style="opacity:.8">තවම messages නැහැ</p>'}
+ catch(e){$("#sm").className="msg err";$("#sm").textContent=nice(e)}}
+function show(on){$("#lf").hidden=on;$("#app").hidden=!on;if(on)stats()}
+$("#lf").onsubmit=async e=>{e.preventDefault();const m=$("#lm"),pin=$("#pin").value.trim();m.className="msg";
+ if(!/^[0-9]{4,10}$/.test(pin)){m.className="msg err";m.textContent="PIN එක ඉලක්කම් වලින් දාන්න";return}
+ m.textContent="පරීක්ෂා කරමින්…";try{const {data:se}=await SB.auth.getSession();if(!se.session){const {error}=await SB.auth.signInAnonymously();if(error)throw error}
+  const {data,error}=await SB.rpc("admin_pin_login",{p_pin:pin});if(error)throw error;
+  if(data==="ok"){$("#pin").value="";m.textContent="";show(true);return}
+  m.className="msg err";m.textContent=data==="locked"?"වැරදි PIN 5 පාරක් — විනාඩි 10ක් ඉන්න":data==="wrong"?"PIN එක වැරදියි":"Login වෙන්න බැරි වුණා"}catch(x){m.className="msg err";m.textContent=nice(x)}};
+$("#b").oninput=()=>{$("#n").textContent=$("#b").value.length};
+$("#quick").innerHTML=QUICK.map((q,i)=>`<button class="chip" type="button" data-q="${i}">${esc(q.slice(0,28))}…</button>`).join("");
+$("#quick").onclick=e=>{const b=e.target.closest("[data-q]");if(!b)return;$("#b").value=QUICK[+b.dataset.q];$("#b").oninput()};
+$("#sf").onsubmit=async e=>{e.preventDefault();const m=$("#sm"),title=$("#t").value.trim()||"Chess Sri Lanka",body=$("#b").value.trim();m.className="msg";
+ if(!body){m.className="msg err";m.textContent="පණිවිඩය ලියන්න";return}
+ if(!confirm("මේ message එක හැමෝටම යවන්නද?\n\n"+title+"\n"+body))return;
+ $("#go").disabled=true;m.textContent="⏳ යවමින්…";
+ try{const {data,error}=await SB.functions.invoke("push-send",{body:{title,body}});if(error)throw error;if(data&&data.error)throw new Error(data.error);
+  m.className="msg ok";m.textContent="✅ යැව්වා! 📱 "+data.sent+" phones වලට notification එක ගියා. App එක open කරලා ඉන්න අයට දැන්ම popup එකක් පේනවා.";$("#b").value="";$("#n").textContent="0";stats()}
+ catch(x){m.className="msg err";m.textContent=nice(x)}finally{$("#go").disabled=false}};
+$("#out").onclick=async()=>{try{await SB.rpc("admin_logout")}catch(e){}await SB.auth.signOut();location.reload()};
+addEventListener("load",async()=>{if(!window.supabase){$("#lm").className="msg err";$("#lm").textContent="📶 Internet එක බලලා page එක refresh කරන්න";return}
+ SB=window.supabase.createClient(SUPA.url,SUPA.key,{auth:{storageKey:"csl-admin-auth"}});
+ try{const {data}=await SB.auth.getSession();if(data.session){const r=await SB.rpc("is_admin");if(r.data===true)show(true)}}catch(e){}});
+</script>
+</body>
+</html>
