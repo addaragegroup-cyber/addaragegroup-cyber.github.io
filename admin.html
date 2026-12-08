@@ -543,15 +543,16 @@ $("#pinGo").onclick=async()=>{const a=$("#pin0").value.trim(),n=$("#pin1").value
  if(!/^\d{4,10}$/.test(n))return m.textContent="අලුත් PIN එක ඉලක්කම් 4–10ක් වෙන්න ඕන";if(n!==n2)return m.textContent="අලුත් PIN දෙක සමාන නැහැ";if(n==="00000")return m.textContent="00000 නොවන PIN එකක් දාන්න";
  try{if(demo){if(a!==pinGet())return m.textContent="දැන් තියෙන PIN එක වැරදියි";localStorage.setItem("csl_demo_pin",n)}
   else{const {data,error}=await SB.rpc("change_pin",{p_old:a,p_new:n});if(error)throw error;if(data!=="ok")return m.textContent=data==="wrong PIN"?"දැන් තියෙන PIN එක වැරදියි":data}
-  m.style.color="var(--ok,#1a8f4c)";m.textContent="✅ PIN එක මාරු කළා. අලුත් PIN එක මතක තියාගන්න!";["#pin0","#pin1","#pin2"].forEach(x=>$(x).value="")}catch(err){m.textContent="❌ "+String(err&&err.message||err).slice(0,120)}};
+  m.style.color="var(--ok,#1a8f4c)";m.textContent="✅ PIN එක මාරු කළා. අලුත් PIN එක මතක තියාගන්න!";["#pin0","#pin1","#pin2"].forEach(x=>$(x).value="")}catch(err){m.textContent=nice(err)}};
 /* ----- VIP accounts ----- */
-async function vipShow(){const el=$("#vipRows");if(!el)return;if(demo){el.innerHTML='<p class="d">Demo එකේ VIP PIN දාන්න බැහැ — සැබෑ admin login එකෙන් කරන්න.</p>';return}
- try{const {data,error}=await SB.rpc("vip_status");if(error)throw error;el.innerHTML=(data||[]).map(v=>`<div class="note" style="margin:6px 0">${v.kind==="chess"?"♟":"🎮"} <b>${String(v.nick).replace(/[<>&]/g,"")}</b> · ID ${v.pid} · 📞 ${v.phone}<br>${v.has_pin?"✅ PIN එක දාලා තියෙනවා":"⚠️ PIN එකක් නැහැ — තාම කාටවත් VIP වෙන්න බැහැ"}${v.holder_online?" · 🟢 දැන් online":""}</div>`).join("")}catch(e){el.innerHTML='<p class="d">⚠️ VIP SQL එක (04) run කරලා නැහැ වගේ.</p>'}}
+function nice(err){const t=String(err&&err.message||err||"");if(/fetch|network|Failed/i.test(t))return"📶 Internet එක බලලා ආයෙත් try කරන්න";if(/schema cache|Could not find|does not exist|function/i.test(t))return"⚠️ Server එකේ මේ කොටස තවම සූදානම් නෑ. ටිකකින් ආයෙත් try කරන්න.";if(/admin|permission|not allowed|denied/i.test(t))return"🔒 ආයෙත් admin PIN එකෙන් login වෙන්න";return"❌ වැඩේ වුණේ නැහැ. ආයෙත් try කරන්න."}
+window.vipShow=vipShow;async function vipShow(){const el=$("#vipRows");if(!el)return;if(demo){el.innerHTML='<p class="d">Demo එකේ VIP PIN දාන්න බැහැ — සැබෑ admin login එකෙන් කරන්න.</p>';return}
+ try{const {data,error}=await SB.rpc("vip_status");if(error)throw error;el.innerHTML=(data||[]).map(v=>`<div class="note" style="margin:6px 0">${v.kind==="chess"?"♟":"🎮"} <b>${String(v.nick).replace(/[<>&]/g,"")}</b> · ID ${v.pid} · 📞 ${v.phone}<br>${v.has_pin?"✅ PIN එක දාලා තියෙනවා":"⚠️ PIN එකක් නැහැ — තාම කාටවත් VIP වෙන්න බැහැ"}${v.holder_online?" · 🟢 දැන් online":""}</div>`).join("")}catch(e){el.innerHTML='<p class="d">'+nice(e)+' <button class="btn" type="button" onclick="vipShow()" style="margin-left:6px">🔄 ආයෙත්</button></p>'}}
 $("#vipSet").onclick=async()=>{const m=$("#vipMsg"),pin=$("#vipPin").value.trim(),k=$("#vipKind").value;m.style.color="var(--bad)";
  if(!/^\d{4,10}$/.test(pin))return m.textContent="PIN එක ඉලක්කම් 4–10ක් වෙන්න ඕන";if(/^(\d)\1+$/.test(pin)||pin==="1234"||pin==="00000"||pin==="11111")return m.textContent="ලේසියෙන් අනුමාන කරන්න පුළුවන් PIN එකක් එපා (උදා: 0000, 1234)";
  if(demo)return m.textContent="Demo එකේ මේක කරන්න බැහැ";
  try{const {data,error}=await SB.rpc("vip_set_pin",{p_kind:k,p_pin:pin});if(error)throw error;if(data!=="ok")return m.textContent="❌ "+data;
-  m.style.color="var(--ok,#1a8f4c)";m.textContent="✅ VIP PIN එක දැම්මා. මේ PIN එක ඒ phone එකේ අයිතිකරුට විතරක් දෙන්න.";$("#vipPin").value="";vipShow()}catch(err){m.textContent="❌ "+String(err&&err.message||err).slice(0,120)}};
+  m.style.color="var(--ok,#1a8f4c)";m.textContent="✅ VIP PIN එක දැම්මා. මේ PIN එක ඒ phone එකේ අයිතිකරුට විතරක් දෙන්න.";$("#vipPin").value="";vipShow()}catch(err){m.textContent=nice(err)}};
 
 }
 </script>
