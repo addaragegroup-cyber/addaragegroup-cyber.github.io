@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="admin-manifest.json"><link rel="apple-touch-icon" href="admin-icon-192.png"><title>Chess Sri Lanka — Admin</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#30204A">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
+<style>
+:root{--ink:#1d1730;--mut:#6b6480;--pur:#7251A3;--pur2:#30204A;--lav:#E6D5F7;--gold:#FFD166;--mint:#A8DADC;--line:#ebe7f2;--bg:#f6f4fa;--ok:#1f9d63;--bad:#d2335a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans Sinhala",Poppins,system-ui,sans-serif}
+h1,h2,h3{margin:0;line-height:1.2}
+button,input,textarea,select{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(120deg,var(--pur2),var(--pur));color:#fff;box-shadow:0 6px 20px rgba(48,32,74,.25)}
+.top img{width:38px;height:38px;border-radius:10px}
+.top h1{font:800 17px/1.1 Poppins,sans-serif}.top small{display:block;font-size:11px;opacity:.75;font-weight:600}
+.top .sp{flex:1}
+.top button{border:0;border-radius:10px;padding:8px 12px;background:rgba(255,255,255,.15);color:#fff;font-weight:700;cursor:pointer}
+.tabs{position:sticky;top:58px;z-index:19;display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--bg);scrollbar-width:none;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;border-radius:99px;padding:8px 14px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);font-weight:700;color:var(--mut);cursor:pointer;transition:.2s}
+.tabs button.on{background:var(--pur);color:#fff;box-shadow:0 6px 14px rgba(114,81,163,.35)}
+main{max-width:860px;margin:0 auto;padding:16px 14px 120px}
+.pane{display:none;animation:in .35s cubic-bezier(.2,1,.3,1)}.pane.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.card{margin-bottom:14px;padding:16px;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(48,32,74,.06),inset 0 0 0 1px var(--line)}
+.card h2{font-size:17px;color:var(--pur2);margin-bottom:4px}
+.card p.d{margin:0 0 12px;color:var(--mut);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{padding:14px 10px;border-radius:16px;background:#fff;text-align:center;box-shadow:inset 0 0 0 1px var(--line)}
+.stat b{display:block;font:800 24px/1.1 Poppins,sans-serif;color:var(--pur)}.stat span{font-size:12px;color:var(--mut);font-weight:600}
+/* big free switch */
+.free{display:flex;align-items:center;gap:16px;padding:20px;border-radius:22px;color:#fff;background:linear-gradient(130deg,#8a8399,#5d5670);box-shadow:0 14px 30px rgba(48,32,74,.2);transition:background .4s}
+.free.on{background:linear-gradient(130deg,#1fb877,#0e7a4e)}
+.free .tx{flex:1}.free h2{color:#fff;font-size:22px}.free p{margin:4px 0 0;opacity:.9;font-size:14px}
+.free .state{font:800 30px/1 Poppins,sans-serif;letter-spacing:.04em}
+.sw{position:relative;flex:none;width:58px;height:32px;border:0;border-radius:99px;background:#d8d3e3;cursor:pointer;transition:background .25s}
+.sw::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.sw.on{background:var(--ok)}.sw.on::after{transform:translateX(26px)}
+.free .sw{width:84px;height:46px}.free .sw::after{width:36px;height:36px;left:5px;top:5px}.free .sw.on::after{transform:translateX(38px)}.free .sw{background:rgba(255,255,255,.3)}.free .sw.on{background:rgba(255,255,255,.35)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .l{flex:1}.row .l b{display:block}.row .l small{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label.f{display:block;font-weight:700;font-size:13px;color:var(--pur2)}
+label.f small{display:block;font-weight:500;color:var(--mut)}
+input.i,textarea.i{width:100%;margin-top:4px;padding:10px 12px;border:0;border-radius:10px;background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:600}
+input.i:focus,textarea.i:focus{outline:0;box-shadow:inset 0 0 0 2px var(--pur);background:#fff}
+textarea.i{min-height:80px;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;font-size:12px;color:var(--mut);padding:6px 4px;font-weight:700}
+td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:middle}
+td input.i{margin:0;padding:7px 8px;min-width:64px}
+td.nm b{display:block}td.nm small{color:var(--mut)}
+.tw{overflow-x:auto}
+.save{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -8px 24px rgba(48,32,74,.12);transform:translateY(110%);transition:transform .35s cubic-bezier(.2,1.2,.4,1)}
+.save.on{transform:none}
+.save span{flex:1;font-weight:700;color:var(--pur2)}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;color:#fff;background:var(--pur);box-shadow:0 8px 18px rgba(114,81,163,.35)}
+.btn.g{background:var(--gold);color:var(--pur2);box-shadow:0 8px 18px rgba(255,180,40,.35)}
+.btn.l{background:#fff;color:var(--pur2);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.r{background:var(--bad)}
+.note{padding:10px 14px;margin-bottom:14px;border-radius:12px;background:#fff6dc;color:#6a4a00;font-size:13px;font-weight:600;box-shadow:inset 0 0 0 1px #f3dc9a}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(120% 60% at 50% 0%,var(--lav),var(--bg))}
+#login .card{width:100%;max-width:380px;padding:26px 22px;text-align:center}
+#login img{width:110px}
+#login h1{margin:6px 0 4px;font:800 22px/1.2 Poppins,sans-serif;color:var(--pur2)}
+#login form{text-align:start;display:grid;gap:10px;margin-top:14px}
+#login .btn{width:100%}
+.msg{min-height:20px;font-weight:700;font-size:13px;text-align:center}.msg.err{color:var(--bad)}
+/* players */
+.pl{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.pl .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(150deg,var(--pur),var(--pur2))}
+.pl .l{flex:1}.pl .l b{display:block}.pl .l small{color:var(--mut)}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:800;margin-inline-start:4px}
+.tag.pro{background:var(--gold);color:var(--pur2)}.tag.ban{background:#ffd9e1;color:var(--bad)}
+.modal{position:fixed;inset:0;z-index:40;display:none;place-items:end center;background:rgba(29,23,48,.45)}
+.modal.on{display:grid}
+.modal .card{width:100%;max-width:520px;margin:0;border-radius:22px 22px 0 0;animation:up .35s cubic-bezier(.2,1,.3,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.toast{position:fixed;left:50%;top:70px;z-index:50;padding:10px 16px;border-radius:12px;background:var(--pur2);color:#fff;font-weight:700;transform:translate(-50%,-140px);transition:transform .4s cubic-bezier(.2,1.3,.4,1)}
+.toast.on{transform:translate(-50%,0)}
+.free.mini{padding:14px;border-radius:16px;margin-top:6px}.free.mini b{display:block;font-size:16px}.free.mini small{opacity:.9}.free.mini .state{font-size:20px}.free.mini .sw{width:62px;height:34px}.free.mini .sw::after{width:26px;height:26px;left:4px;top:4px}.free.mini .sw.on::after{transform:translateX(28px)}
+.card.hl1{box-shadow:0 8px 24px rgba(48,32,74,.06),inset 0 0 0 2px #FFD166}.card.hl2{box-shadow:0 8px 24px rgba(48,32,74,.06),inset 0 0 0 2px var(--mint)}
+.forgot{display:block;margin:10px auto 0;border:0;background:none;color:var(--pur);font-weight:700;cursor:pointer}
+.modal#upm{place-items:center;padding:16px}.upm{position:relative;max-width:360px;border-radius:22px!important;text-align:center;color:#fff;background:radial-gradient(120% 60% at 50% 0%,#7251A3,#30204A 60%,#171323)!important}
+.upm .un{position:absolute;left:14px;top:14px;padding:3px 10px;border-radius:99px;background:#ff4d6d;font-weight:800;font-size:12px}.upm .uv{position:absolute;right:14px;top:14px;padding:3px 10px;border-radius:99px;background:#FFD166;color:#30204A;font-weight:800;font-size:12px}
+.upm .ur{font-size:54px;margin:22px 0 4px;animation:up .6s}.upm h2{color:#FFD166;font-size:22px}.upm p{color:#E6D5F7;font-size:14px}.upm ul{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px;text-align:start}.upm li{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.08);font-size:13px}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}.free .state{font-size:22px}}
+.fl2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}@media(max-width:520px){.fl2{grid-template-columns:1fr}}.fl2 .f small{display:block;font-weight:500;color:var(--mut);font-size:11px}
+.fbf{display:flex;gap:6px;flex-wrap:wrap}.fbf button{border:0;border-radius:99px;padding:7px 12px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);font-weight:700;cursor:pointer}.fbf button.on{background:var(--pur);color:#fff}
+.fbr{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:#fff}.fbh{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}.fbh small{color:var(--mut);width:100%}.fbr p{margin:6px 0}.fbr .mv{font-family:monospace;font-size:12px;color:var(--mut)}
+.fba{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.fba .btn{width:auto;padding:8px 12px}.fba .i{flex:1;min-width:140px}.ck{font-weight:700}
+#prT .i{min-width:70px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="login"><div class="card">
+ <img src="app-logo.webp" alt="">
+ <h1>Admin Panel</h1><p style="margin:0;color:var(--mut)">Chess Sri Lanka පාලන පුවරුව</p>
+ <form id="pf" style="display:grid;gap:10px;margin-top:14px"><label class="f">🔐 Admin PIN<input class="i" id="pin0x" type="password" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="•••••" style="font-size:24px;letter-spacing:.4em;text-align:center"></label><button class="btn" type="submit">ඇතුළු වෙන්න</button><p class="msg" id="pmsg"></p></form>
+ <details style="margin-top:12px;text-align:start"><summary style="cursor:pointer;font-weight:700;color:var(--pur2)">Email එකෙන් login වෙන්න</summary>
+ <form id="lf"><label class="f">Email<input class="i" id="lm" type="email" required autocomplete="email"></label><label class="f">Password<input class="i" id="lp" type="password" required autocomplete="current-password"></label><button class="btn" type="submit">Login වෙන්න</button><p class="msg" id="lmsg"></p></form>
+ <button class="forgot" type="button" id="fpw">Password අමතක වුණාද?</button></details>
+ <form id="rf" hidden style="text-align:start;display:grid;gap:10px;margin-top:14px"><p style="margin:0;font-weight:700;color:var(--pur2)">අලුත් password එකක් දාන්න</p><label class="f">අලුත් Password<input class="i" id="rp1" type="password" minlength="8" required autocomplete="new-password"></label><label class="f">නැවත<input class="i" id="rp2" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn" type="submit">Save කරලා ඇතුළු වෙන්න</button></form>
+ <button id="demoBtn" hidden></button>
+</div></div>
+
+<div id="app" hidden>
+<header class="top"><img src="icon-192.png" alt=""><div><h1>Chess Sri Lanka Admin</h1><small id="who"></small></div><div class="sp"></div><a href="app.html" target="_blank" style="color:#fff;font-weight:700;font-size:13px;margin-inline-end:6px">App ↗</a><button id="out">Logout</button></header>
+<nav class="tabs" id="tabs">
+ <button data-p="main" class="on">🏠 ප්‍රධාන</button><button data-p="msg">📢 Message</button><button data-p="fest">🤖 උත්සව</button><button data-p="money">💰 මිල සහ කාසි</button><button data-p="arena">🏙️ Arena</button><button data-p="store">🛒 Store</button><button data-p="players">👥 ක්‍රීඩකයෝ</button><button data-p="chal">⚔️ තරඟ</button><button data-p="fb">📨 පැමිණිලි</button><button data-p="upd">🚀 Update</button><button data-p="acct">🔐 ගිණුම</button>
+</nav>
+<main>
+ <div class="note" id="demoNote" hidden></div>
+
+ <section class="pane on" id="p-main">
+  <div class="stats"><div class="stat"><b id="sPl">–</b><span>ක්‍රීඩකයෝ</span></div><div class="stat"><b id="sTd">–</b><span>අද අලුතින්</span></div><div class="stat"><b id="sPro">–</b><span>පාඨමාලාව ගත්</span></div><div class="stat"><b id="sBan">–</b><span>නවත්වපු</span></div></div>
+  <div class="free card" id="freeCard"><div class="tx"><h2>සම්පූර්ණ පාඨමාලාව නොමිලේ</h2><p>ON කළොත් ඔක්කොම පාඩම් 23ම හැමෝටම ගෙවන්නේ නැතුව විවෘත වෙනවා.</p></div><div style="text-align:center"><div class="state" id="freeState">OFF</div><button class="sw" data-k="free" aria-label="free"></button></div></div>
+
+  <div class="card hl1"><h2>🎡 වාසනා රෝදය</h2><p class="d">ක්‍රීඩකයන්ට පැය කිහිපයකට වරක් රෝදය කරකවලා තෑගි දිනන්න පුළුවන්. තෑගි සහ අවස්ථා "💰 මිල සහ කාසි" tab එකේ.</p>
+   <div class="row"><div class="l"><b>රෝදය ON / OFF</b><small>OFF කළොත් රෝදය app එකෙන් සම්පූර්ණයෙන්ම හැංගෙනවා</small></div><button class="sw" data-k="spinOn"></button></div>
+   <div class="free mini" id="spinFreeCard"><div class="tx"><b>නොමිලේ කරකවන්න</b><small>OFF කළොත් කරකවන්න මැණික් ගෙවන්න ඕන</small></div><div style="text-align:center"><div class="state" id="spinFreeState">ON</div><button class="sw" data-k="spinFree"></button></div></div>
+   <div class="grid" style="margin-top:12px"><label class="f">පැය කීයකට වරක්ද<input class="i" type="number" min="1" max="720" data-k="spinHours"></label><label class="f">ගෙවනවා නම් මැණික් කීයද<small>"නොමිලේ" OFF නම් විතරයි</small><input class="i" type="number" min="0" data-k="spinCost"></label></div></div>
+  <div class="card hl2"><h2>🚀 Update පණිවිඩය</h2><p class="d">Home එකට එන "අලුත් Update" popup එක. <b>අලුත් update එකක් දාද්දී Version එක වෙනස් කරන්න</b> (2.0 → 2.1). එතකොට හැමෝටම popup එක ආයෙත් එක පාරක් එනවා.</p>
+   <div class="row"><div class="l"><b>Update popup ON / OFF</b></div><button class="sw" data-k="updOn"></button></div>
+   <div class="grid"><label class="f">Version<input class="i" data-k="updVer" maxlength="12" placeholder="2.0"></label><label class="f">Play Store link<small>හිස් නම් "නියමයි!" බොත්තම විතරයි</small><input class="i" data-k="storeUrl" placeholder="https://play.google.com/store/apps/details?id=..."></label></div>
+   <label class="f" style="margin-top:10px">මාතෘකාව<small>හිස් නම් app එකේ සුපිරි පණිවිඩය (භාෂා 3න්ම)</small><input class="i" data-k="updTitle" maxlength="80" placeholder="🎉 සුපිරි අලුත් Update එකක් ආවා!"></label>
+   <label class="f" style="margin-top:10px">පණිවිඩය<textarea class="i" data-k="updMsg" placeholder="Chess Sri Lanka දැන් කලින්ටත් වඩා ලස්සනයි…"></textarea></label>
+   <label class="f" style="margin-top:10px">අලුත් දේවල් (පේළියකට එකක්)<textarea class="i" id="updItems" style="min-height:110px" placeholder="🎡 දිනපතා වාසනා රෝදය&#10;🏰 අලුත් design එක"></textarea></label>
+   <div class="row"><div class="l"><b>අනිවාර්ය Update</b><small>ON නම් Play Store link එකෙන් update කරනකම් app එක පාවිච්චි කරන්න බැහැ</small></div><button class="sw" data-k="updForce"></button></div>
+   <button class="btn l" id="updPrev" style="width:100%;margin-top:6px">👁 Popup එක බලන්න</button></div>
+  <div class="card"><h2>App එකේ තත්ත්වය</h2>
+   <div class="row"><div class="l"><b>🔧 නඩත්තු කටයුතු (Maintenance)</b><small>ON කළොත් app එක වහලා මේ පණිවිඩය පෙන්නනවා</small></div><button class="sw" data-k="maint"></button></div>
+   <label class="f">නඩත්තු පණිවිඩය<textarea class="i" data-k="maintMsg" placeholder="App එක යාවත්කාලීන කරමින් පවතී…"></textarea></label>
+   <div class="row"><div class="l"><b>📢 නිවේදනය</b><small>Home එකේ උඩින් දුවන කහ පාට තීරුව</small></div><button class="sw" data-k="announceOn"></button></div>
+   <label class="f">නිවේදන පණිවිඩය<input class="i" data-k="announce" maxlength="160" placeholder="අද රෑ 8ට විශේෂ තරගාවලියක්!"></label>
+      <div class="row"><div class="l"><b>🔐 Email OTP login</b><small>OFF = Phone අංකය දාලා කෙලින්ම ඇතුළට (දැනට) · ON = Email එකට ඉලක්කම් 6ක කේතය (domain එක ගත්තාම)</small></div><button class="sw" data-k="otpOn"></button></div><div class="row"><div class="l"><b>📱 SMS OTP (e-sms.lk)</b><small>ON = phone අංකයට SMS කේතයක් එනවා. sms-hook function එක, Supabase Send SMS hook එක සහ approve වුණු sender name එක හදලා, credits දැම්මට පස්සේ විතරක් ON කරන්න</small></div><button class="sw" data-k="smsOn"></button></div><div class="row"><div class="l"><b>🎉 උත්සව effects (Festival Bot)</b><small>ON = නත්තල්, වෙසක්, අවුරුදු, පොසොන් කාලවලට app එක ඉබේම සැරසෙනවා (දින පහළ 🤖 Festival Bot එකේ) · OFF = කිසිම උත්සවයක් පේන්නේ නෑ</small></div><button class="sw" data-k="xmasOn"></button></div>
+      <div class="row"><div class="l"><b>☀️ සුබ උදෑසනක් email (දිනපතා උදේ 7ට)</b><small>ක්‍රීඩකයන්ට ඔවුන්ගේ භාෂාවෙන් යනවා</small></div><button class="sw" data-k="mailMorning"></button></div>
+      <div class="row"><div class="l"><b>🚀 Update email</b><small>අලුත් Update version එකක් save කළ ගමන් ඔක්කොටම email යනවා</small></div><button class="sw" data-k="mailUpd"></button></div>
+      <div class="row"><div class="l"><b>🧪 Test emails</b><small>Emails 9ම (භාෂා 3 × වර්ග 3) ඔබේ admin email එකට එවනවා</small></div><button class="btn g" id="mailTest" type="button" style="width:auto;padding:10px 16px">එවන්න</button></div>
+      <div class="grid"><label class="f">📞 Contact අංකය (AI ගුරු ක්‍රීඩකයන්ට දෙන අංකය)<input class="i" type="tel" maxlength="16" data-k="contactPhone"></label></div>
+      <div class="row"><div class="l"><b>✨ AI චෙස් ගුරු (chatbot)</b><small>ON කළොත් ක්‍රීඩකයන්ට AI එකෙන් ප්‍රශ්න අහන්න පුළුවන්</small></div><button class="sw" data-k="aiOn"></button></div>
+      <div class="grid"><label class="f">AI — දිනකට ප්‍රශ්න ගණන (ක්‍රීඩකයෙකුට, 0 = සීමාවක් නැහැ)<input class="i" type="number" min="0" max="500" data-k="aiDaily"></label></div>
+      <div class="row"><div class="l"><b>⭐ Unlimited Game Launcher popup එක</b><small>App එක ඇරියම පෙන්නන business popup එක</small></div><button class="sw" data-k="adOn"></button></div>
+  </div>
+ </section>
+
+ <section class="pane" id="p-msg">
+  <div class="card" id="msgCard"><h2>📢 Message යවන්න</h2><p class="d">මෙතන ලියන message එක <b>notifications ON කරපු හැම phone එකකටම</b> notification එකක් විදිහට යනවා. ඒ වගේම app එක open කරන අයට popup එකක් විදිහටත් පේනවා (දවස් 7ක් ඇතුළත).</p>
+   <a class="btn l" href="msg.html" style="display:block;text-align:center;margin:6px 0">📢 ලේසි Message page එක open කරන්න</a><p class="d" id="msgStat">📱 …</p>
+   <label class="f">මාතෘකාව<input class="i" id="msgTitle" maxlength="60" placeholder="🎄 Chess Sri Lanka"></label>
+   <label class="f">පණිවිඩය<textarea class="i" id="msgBody" maxlength="240" placeholder="අද රෑ 8ට විශේෂ තරගාවලියක්! දිනන්නාට 💎 50ක්!"></textarea></label>
+   <button class="btn g" id="msgSend" type="button" style="width:100%;margin-top:6px">📢 හැමෝටම යවන්න</button>
+   <p class="msg" id="msgMsg"></p><div id="msgLast"></div></div>
+  </section>
+ <section class="pane" id="p-fest">
+  <div class="card" id="festCard"><h2>🤖 Festival Bot</h2><p class="d">මෙතන දාන දින අනුව app එක ඉබේම සැරසෙනවා: හිම/කූඩු/මල්, ලයිට්, banner එක, voices, festival board එක, සහ හැම ක්‍රීඩකයාටම <b>එක පාරක්</b> තෑග්ගක්. දින ඔක්කොම ලංකාවේ වෙලාවෙන්.</p>
+   <div id="festRows"><p class="d">Loading…</p></div>
+   <h3 style="margin:14px 0 6px">➕ අලුත් / වෙනස් කරන්න</h3>
+   <label class="f">උත්සවය<select class="i" id="fsKind"><option value="xmas">🎄 නත්තල්</option><option value="vesak">🪷 වෙසක්</option><option value="avurudu">🌸 අලුත් අවුරුද්ද</option><option value="poson">🪔 පොසොන්</option></select></label>
+   <label class="f">උත්සව දිනය (පොහොය / අවුරුදු / නත්තල්)<input class="i" id="fsDay" type="date"></label>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <label class="f">පටන් ගන්න දිනය<input class="i" id="fsStart" type="date"></label>
+    <label class="f">ඉවර වෙන දිනය<input class="i" id="fsEnd" type="date"></label>
+    <label class="f">ඉවර වෙන වෙලාව<input class="i" id="fsEndT" type="time" value="23:59"></label>
+    <label class="f">ON / OFF<select class="i" id="fsOn"><option value="1">✅ ON</option><option value="0">⛔ OFF</option></select></label>
+    <label class="f">💎 Gems තෑග්ග<input class="i" id="fsGems" type="number" min="0" max="100" value="8"></label>
+    <label class="f">🪙 Coins තෑග්ග<input class="i" id="fsCoins" type="number" min="0" max="50000" value="2000"></label>
+   </div>
+   <button class="btn" id="fsAuto" type="button" style="width:100%;margin-top:6px">✨ උත්සව දිනය අනුව දින ඉබේම දාන්න (දවස් 15කට කලින් සිට)</button>
+   <button class="btn g" id="fsSave" type="button" style="width:100%;margin-top:6px">💾 Save කරන්න</button>
+   <p class="msg" id="fsMsg"></p></div>
+  </section>
+ <section class="pane" id="p-money">
+  <div class="card"><h2>පාඨමාලාව සහ ගෙවීම්</h2><p class="d">රුපියල් වලින්. App එකේ මිල පෙන්නන හැම තැනම වෙනස් වෙනවා.</p>
+   <div class="grid"><label class="f">පාඨමාලාවේ මිල (Rs)<input class="i" type="number" min="0" data-k="coursePrice"></label><label class="f">මැණික් 1ක මිල (Rs)<small>දැන්: 10 = Rs 250</small><input class="i" type="number" min="0" step="0.5" data-k="gemRs"></label><label class="f">කාසි 1ක මිල (Rs)<small>දැන්: 500 = Rs 300</small><input class="i" type="number" min="0" step="0.01" data-k="coinRs"></label></div></div>
+  <div class="card"><h2>තෑගි</h2>
+   <div class="grid"><label class="f">අලුත් ක්‍රීඩකයාට කාසි<input class="i" type="number" min="0" data-k="startCoins"></label><label class="f">අලුත් ක්‍රීඩකයාට මැණික්<input class="i" type="number" min="0" data-k="startGems"></label><label class="f">දිනපතා තෑග්ග — කාසි<input class="i" type="number" min="0" data-k="giftCoins"></label><label class="f">දිනපතා තෑග්ග — මැණික්<input class="i" type="number" min="0" data-k="giftGems"></label></div></div>
+  <div class="card"><h2>ක්‍රීඩාව</h2>
+   <div class="grid"><label class="f">ක්‍රීඩකයෙක් සොයන කාලය (තත්පර)<input class="i" type="number" min="5" max="120" data-k="searchSec"></label><label class="f">චලනයකට කාලය (තත්පර)<input class="i" type="number" min="5" max="120" data-k="turnSec"></label></div></div>
+  <div class="card"><h2>🎡 වාසනා රෝදයේ තෑගි</h2><p class="d">කොටු 8යි. "අවස්ථාව" වැඩි වෙන්න වැඩි වෙන්න ඒ තෑග්ග වැටෙන එක වැඩියි.</p><div class="tw"><table><thead><tr><th>#</th><th>කාසි</th><th>මැණික්</th><th>අවස්ථාව</th></tr></thead><tbody id="spT"></tbody></table></div></div>
+  <div class="card"><h2>මැණික් → කාසි මාරු කිරීම</h2><div class="tw"><table><thead><tr><th>කාසි</th><th>මැණික්</th></tr></thead><tbody id="exT"></tbody></table></div></div>
+ </section>
+
+ <section class="pane" id="p-arena"><div class="card"><h2>නගර Arena</h2><p class="d">ගාස්තුව, ත්‍යාගය සහ අවශ්‍ය Level එක. OFF කළොත් ඒ arena එක app එකෙන් හැංගෙනවා.</p><div class="tw"><table><thead><tr><th>නගරය</th><th>ගාස්තුව</th><th>ත්‍යාගය</th><th>Lv</th><th>ON</th></tr></thead><tbody id="arT"></tbody></table></div></div></section>
+
+ <section class="pane" id="p-store">
+  <div class="card"><h2>Board මිල (කාසි)</h2><p class="d">0 දැම්මොත් නොමිලේ.</p><div class="tw"><table><tbody id="bdT"></tbody></table></div></div>
+  <div class="card"><h2>කෑලි කට්ටල මිල (කාසි)</h2><div class="tw"><table><tbody id="psT"></tbody></table></div></div>
+ </section>
+
+ <section class="pane" id="p-players"><div class="card"><h2>ක්‍රීඩකයෝ</h2><p class="d">කාසි, මැණික්, පාඨමාලාව සහ ගිණුම නැවැත්වීම වෙනස් කරන්න.</p>
+  <input class="i" id="q" placeholder="🔍 නම හෝ ID එකෙන් සොයන්න"><div id="plList"></div></div></section>
+
+ <section class="pane" id="p-codes"><div class="card"><h2>පාඨමාලාව unlock කේත</h2><p class="d">ගෙවපු අයට දෙන කේත. පේළියකට එකක්. (උදා: CSL-7K2P)</p><textarea class="i" id="codes" style="min-height:160px;font-family:Poppins,monospace"></textarea>
+  <button class="btn l" id="genCode" style="margin-top:10px">+ අලුත් කේතයක් හදන්න</button></div>
+  <div class="card"><h2>සියල්ල reset කරන්න</h2><p class="d">සියලුම සැකසුම් මුල් අගයන්ට.</p><button class="btn r" id="resetAll">Reset</button></div></section>
+
+ <section class="pane" id="p-chal">
+  <div class="card"><h2>⚔️ තරඟ අභියෝග සහ Champion පටිය</h2><p class="d">ක්‍රීඩකයෙක් තව කෙනෙක්ට තරඟයක් ඉල්ලනකොට ගාස්තුව (මැණික් 💎 වලින්). ගාස්තුව තරඟය පටන් ගත්තම අගුළු වැටෙනවා, ඉවර වුණාම විතරයි කැපෙන්නේ. ගාස්තුව app එකට — ජයග්‍රාහකයාට සල්ලි දෙන්නේ නැහැ (Google නීතිය).</p>
+   <div class="row"><div class="l"><b>ගාස්තු අභියෝග ON / OFF</b><small>⚠️ OTP (phone තහවුරු කිරීම) දැම්මට පස්සේ ON කරන්න. OFF = ඔක්කොම නොමිලේ</small></div><button class="sw" data-ck="paid"></button></div>
+   <div class="fl2">
+    <label class="f">සාමාන්‍ය ගාස්තුව 💎<input class="i" type="number" min="0" data-ck="base"></label>
+    <label class="f">ඉහළ ස්ථානයකට පනින හැම පියවරකටම 💎<input class="i" type="number" min="0" data-ck="perRank"></label>
+    <label class="f">Top 10 ට අමතර 💎<input class="i" type="number" min="0" data-ck="top10"></label>
+    <label class="f">උපරිම ගාස්තුව 💎<small>Champion නොවන අයට</small><input class="i" type="number" min="0" data-ck="max"></label>
+    <label class="f">🏆 Champion අභියෝග ගාස්තුව 💎<input class="i" type="number" min="0" data-ck="title"></label>
+    <label class="f">තරඟ කාලය (මිනිත්තු)<input class="i" type="number" min="1" max="60" data-ck="tc"></label>
+    <label class="f">පියවරකට අමතර තත්පර<input class="i" type="number" min="0" max="30" data-ck="inc"></label>
+    <label class="f">සම්බන්ධතාවය නැති වුණාම ඉන්න තත්පර<input class="i" type="number" min="30" max="300" data-ck="grace"></label>
+    <label class="f">Champion ට මාසෙකට ප්‍රතික්ෂේප කළ හැකි වාර<input class="i" type="number" min="1" max="10" data-ck="maxDeclines"></label>
+    <label class="f">Champion නොආවොත් පටිය අහිමි වෙන දින<input class="i" type="number" min="3" max="60" data-ck="inactiveDays"></label>
+   </div>
+   <div class="d" id="chFeeEx" style="margin-top:8px"></div>
+  </div>
+  <div class="card"><h2>📊 Ranking සහ මැණික්</h2>
+   <div class="fl2">
+    <label class="f">Ranking ලැයිස්තුවට එන්න අවම තරඟ<input class="i" type="number" min="1" max="50" data-k="rankMin"></label>
+    <label class="f">දවසකට තමන්ම හොයාගන්න පුළුවන් උපරිම මැණික්<small>Spin, තෑගි වලින්. ගත්ත මැණික් වලට සීමාවක් නැහැ</small><input class="i" type="number" min="0" max="200" data-k="gemDaily"></label>
+    <label class="f">AI Guru: දවසකට නොමිලේ ප්‍රශ්න<input class="i" type="number" min="0" max="100" data-k="aiFree"></label>
+    <label class="f">AI Guru: ඊට පස්සේ ප්‍රශ්නයකට 💎<input class="i" type="number" min="0" max="20" data-k="aiGem"></label>
+   </div></div>
+  <div class="card"><h2>🛒 Google Play නිෂ්පාදන</h2><p class="d">Play Console &gt; Monetize &gt; In-app products එකේ <b>මේ ID ම</b> හදලා මිල දාන්න. මෙතන "මැණික්" කියන්නේ ගෙවූ කෙනාට ලැබෙන ප්‍රමාණය (server එක මේක බලලා තමයි දෙන්නේ).</p>
+   <table class="t"><thead><tr><th>Product ID</th><th>💎 මැණික්</th><th>පාඨමාලාව</th><th>ON</th><th></th></tr></thead><tbody id="prT"></tbody></table>
+   <button class="btn ghost" id="prAdd" style="margin-top:8px">+ නිෂ්පාදනයක්</button></div>
+ </section>
+ <section class="pane" id="p-fb">
+  <div class="card"><h2>📨 ක්‍රීඩකයන්ගේ පැමිණිලි සහ යෝජනා</h2><p class="d">"Claude ට copy කරන්න" ඔබලා ලැබුණු අලුත් පැමිණිලි ටික Claude ට paste කරන්න — ඊළඟ update එකේ හදනවා.</p>
+   <div class="fbf" id="fbF"><button data-s="new" class="on">🆕 අලුත්</button><button data-s="seen">👀 බලනවා</button><button data-s="fixed">✅ හැදුවා</button><button data-s="no">ℹ️ නිවැරදියි</button><button data-s="">සියල්ල</button></div>
+   <button class="btn" id="fbCopy" style="margin:8px 0">📋 Claude ට copy කරන්න</button><div id="fbL"></div></div>
+  <div class="card"><h2>🕵️ තරඟ පරීක්ෂාව (වංචා)</h2><p class="d">ගාස්තු / Champion / පැමිණිලි ලැබුණු තරඟ. "Engine check" ඔබුවම ක්‍රීඩකයාගේ පියවර engine එකේ හොඳම පියවර එක්ක කීයක් ගැළපෙනවාද බලනවා (90%+ = සැකයි). ඔප්පු වුණොත් "මැණික් ආපහු" දීලා ක්‍රීඩකයාව Ban කරන්න.</p>
+   <div class="fbf" id="gmF"><button data-g="paid" class="on">💎 ගාස්තු</button><button data-g="title">🏆 Champion</button><button data-g="reported">🚩 පැමිණිලි</button><button data-g="all">සියල්ල</button></div><div id="gmL"></div></div>
+  <div class="card"><h2>🗑️ ගිණුම් මකන්න ඉල්ලීම්</h2><p class="d">Website එකෙන් ආපු ඉල්ලීම් (Google Play නීතිය). දින 30ක් ඇතුළත මකන්න.</p><div id="dlL"></div></div>
+ </section>
+ <section class="pane" id="p-upd">
+  <div class="card hl1"><h2>🚀 App Update — අලුත් version එක ඔක්කොම phone වලට</h2>
+   <p class="d">අලුත් <b>ChessSriLanka.html</b> ගොනුව මෙතන upload කළ ගමන්, app එක තියෙන හැම phone එකක්ම ඒක download කරලා ඉබේම අලුත් වෙනවා (ක්‍රීඩකයා Home එකේ ඉන්නකොට). APK එක ආයෙත් හදන්න ඕන නැහැ.</p>
+   <div id="otaNow" class="note" style="margin:10px 0"></div>
+   <label class="f">1️⃣ HTML ගොනුව තෝරන්න<input class="i" type="file" id="otaFile" accept=".html,.htm,text/html"></label>
+   <p class="d" id="otaInfo" style="margin:4px 0 0"></p>
+   <label class="f" style="margin-top:10px">2️⃣ මොනවද අලුත් (කැමති නම්)<input class="i" id="otaNote" maxlength="200" placeholder="උදා: අලුත් AI ගුරු, වේගවත් කටහඬ"></label>
+   <label class="f" style="margin-top:10px">3️⃣ Update PIN එක<input class="i" type="password" inputmode="numeric" id="otaPin" maxlength="10" autocomplete="off" placeholder="•••••"></label>
+   <button class="btn g" id="otaGo" style="width:100%;margin-top:12px">⬆ Upload කරලා ඔක්කොටම යවන්න</button>
+   <div id="otaBar" style="height:8px;border-radius:9px;background:var(--bg);margin-top:10px;overflow:hidden;display:none"><i style="display:block;height:100%;width:0;background:var(--gold);transition:width .3s"></i></div>
+   <p class="msg" id="otaMsg"></p>
+   <button class="btn r" id="otaUndo" style="width:100%;margin-top:6px">↩ Update එක අයින් කරලා කලින් version එකට යන්න</button>
+  </div>
+  <div class="card" id="vipCard"><h2>👑 VIP ගිණුම් 2</h2><p class="d">මේ phone අංක දෙකෙන් app එකට ඇතුළු වෙද්දී VIP PIN එක ඉල්ලනවා. PIN එක හරි නම් ඒ phone එක <b>Chess Sri Lanka (ID 00000)</b> හෝ <b>Unlimited Game Launcher (ID 11111)</b> නිල ගිණුම බවට පත් වෙනවා — Level නැහැ, ලාංඡනය සහ VIP ලාංඡනය පේනවා, ක්‍රීඩකයෝ ලැයිස්තුවේ හැම වෙලේම උඩින්ම. PIN එකක් දාන්නකම් කාටවත් VIP වෙන්න බැහැ.</p>
+   <div id="vipRows"></div>
+   <label class="f" style="margin-top:10px">ගිණුම<select class="i" id="vipKind" style="width:100%;height:46px"><option value="chess">♟ Chess Sri Lanka · 0779110452</option><option value="ugl">🎮 Unlimited Game Launcher · 0701462665</option></select></label>
+   <label class="f" style="margin-top:10px">අලුත් VIP PIN (ඉලක්කම් 4–10)<input class="i" type="password" inputmode="numeric" id="vipPin" maxlength="10" autocomplete="off" style="width:100%"></label>
+   <button class="btn" id="vipSet" style="width:100%;margin-top:10px">VIP PIN එක දාන්න / මාරු කරන්න</button><p class="msg" id="vipMsg"></p></div>
+  <div class="card"><h2>🔢 Update PIN එක මාරු කරන්න</h2><p class="d">මුලින්ම PIN එක <b>00000</b>. ඉක්මනින්ම ඔබට විතරක් දන්න අලුත් PIN එකකට මාරු කරන්න. වැරදි PIN 5 පාරක් ගැහුවොත් විනාඩි 10ක් lock වෙනවා.</p>
+   <label class="f">දැන් තියෙන PIN එක<input class="i" type="password" inputmode="numeric" id="pin0" maxlength="10" autocomplete="off"></label>
+   <label class="f" style="margin-top:10px">අලුත් PIN එක (ඉලක්කම් 4–10)<input class="i" type="password" inputmode="numeric" id="pin1" maxlength="10" autocomplete="off"></label>
+   <label class="f" style="margin-top:10px">අලුත් PIN එක නැවත<input class="i" type="password" inputmode="numeric" id="pin2" maxlength="10" autocomplete="off"></label>
+   <button class="btn" id="pinGo" style="width:100%;margin-top:12px">PIN එක මාරු කරන්න</button><p class="msg" id="pinMsg"></p></div>
+ </section>
+ <section class="pane" id="p-acct"><div class="card"><h2>🔐 Admin ගිණුම</h2><p class="d" id="acWho"></p>
+  <label class="f">අලුත් Password (අකුරු 8+)<input class="i" type="password" id="np1" autocomplete="new-password"></label>
+  <label class="f" style="margin-top:10px">අලුත් Password නැවත<input class="i" type="password" id="np2" autocomplete="new-password"></label>
+  <button class="btn" id="npGo" style="width:100%;margin-top:12px">Password වෙනස් කරන්න</button><p class="msg" id="npMsg"></p></div>
+  <div class="card"><h2>📤 ක්‍රීඩකයන්ගේ ලැයිස්තුව</h2><p class="d">සියලුම ක්‍රීඩකයන් Excel එකේ open කරන්න පුළුවන් CSV ගොනුවක් විදිහට.</p><button class="btn l" id="csv" style="width:100%">⬇ CSV Download</button></div></section>
+</main>
+<div class="save" id="save"><span>වෙනස්කම් save කරලා නැහැ</span><button class="btn l" id="undo">අහෝසි</button><button class="btn g" id="doSave">Save කරන්න</button></div>
+<div class="modal" id="pm"><div class="card"><h2 id="pmN"></h2><p class="d" id="pmI"></p>
+ <div class="grid"><label class="f">කාසි<input class="i" type="number" min="0" id="pmC"></label><label class="f">මැණික්<input class="i" type="number" min="0" id="pmG"></label></div>
+ <div class="row"><div class="l"><b>සම්පූර්ණ පාඨමාලාව</b><small>ගෙවපු බව සලකන්න</small></div><button class="sw" id="pmP"></button></div>
+ <div class="row"><div class="l"><b>ගිණුම නවත්වන්න (Ban)</b><small>App එක පාවිච්චි කරන්න බැරි වෙනවා</small></div><button class="sw" id="pmB"></button></div>
+ <div style="display:flex;gap:10px;margin-top:12px"><button class="btn l" id="pmX" style="flex:1">වහන්න</button><button class="btn" id="pmS" style="flex:2">Save</button></div></div></div>
+</div>
+<div class="modal" id="upm"><div class="card upm"><span class="un">අලුත්</span><span class="uv" id="upV"></span><div class="ur">🚀</div><h2 id="upT"></h2><p id="upM"></p><ul id="upL"></ul><button class="btn g" style="width:100%" id="upX">නියමයි! 🎉</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script id="eng">/* ================= ENGINE START ================= */
+const START="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+const sq=s=>(8-+s[1])*8+(s.charCodeAt(0)-97);
+const nm=i=>"abcdefgh"[i%8]+(8-(i>>3));
+const col=p=>!p?"":(p===p.toUpperCase()?"w":"b");
+const KN=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+const KG=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+const RD=[[1,0],[-1,0],[0,1],[0,-1]],BD=[[1,1],[1,-1],[-1,1],[-1,-1]];
+const at=(f,r)=>f>=0&&f<8&&r>=0&&r<8?r*8+f:-1;
+function parseFEN(fen){const[p,t,c,e,h,fu]=fen.split(" ");const b=Array(64).fill("");let i=0;for(const ch of p){if(ch==="/")continue;if(/\d/.test(ch))i+=+ch;else b[i++]=ch}return{b,turn:t||"w",castle:c&&c!=="-"?c:"",ep:e&&e!=="-"?sq(e):-1,half:+h||0,full:+fu||1}}
+function slide(b,f,r,dirs,a,c){for(const[x0,y0]of dirs){let x=f+x0,y=r+y0;while(x>=0&&x<8&&y>=0&&y<8){const p=b[y*8+x];if(p){if(p===a||p===c)return true;break}x+=x0;y+=y0}}return false}
+function attacked(b,s,by){const f=s%8,r=s>>3,w=by==="w";
+ const pr=w?r+1:r-1,P=w?"P":"p";for(const d of[-1,1]){const i=at(f+d,pr);if(i>=0&&b[i]===P)return true}
+ const N=w?"N":"n",K=w?"K":"k";for(const[a,c]of KN){const i=at(f+a,r+c);if(i>=0&&b[i]===N)return true}
+ for(const[a,c]of KG){const i=at(f+a,r+c);if(i>=0&&b[i]===K)return true}
+ const Q=w?"Q":"q";return slide(b,f,r,RD,w?"R":"r",Q)||slide(b,f,r,BD,w?"B":"b",Q)}
+function gen(st){const{b,turn}=st,ms=[],w=turn==="w",opp=w?"b":"w";
+ const addP=(f,t,p,c,last)=>{if((t>>3)===last)for(const q of"QRBN")ms.push({f,t,p,c,pr:w?q:q.toLowerCase()});else ms.push({f,t,p,c})};
+ for(let s=0;s<64;s++){const p=b[s];if(!p||col(p)!==turn)continue;const f=s%8,r=s>>3,u=p.toUpperCase();
+  if(u==="P"){const d=w?-1:1,last=w?0:7,one=at(f,r+d);
+   if(one>=0&&!b[one]){addP(s,one,p,"",last);const two=at(f,r+2*d);if(r===(w?6:1)&&!b[two])ms.push({f:s,t:two,p,c:"",dbl:1})}
+   for(const df of[-1,1]){const i=at(f+df,r+d);if(i<0)continue;if(b[i]&&col(b[i])===opp)addP(s,i,p,b[i],last);else if(i===st.ep&&!b[i])ms.push({f:s,t:i,p,c:w?"p":"P",ep:1})}}
+  else if(u==="N"||u==="K"){for(const[a,c]of(u==="N"?KN:KG)){const i=at(f+a,r+c);if(i>=0&&col(b[i])!==turn)ms.push({f:s,t:i,p,c:b[i]})}
+   if(u==="K"){const cs=st.castle;
+    if(w&&s===60){if(cs.includes("K")&&!b[61]&&!b[62]&&b[63]==="R"&&!attacked(b,60,"b")&&!attacked(b,61,"b")&&!attacked(b,62,"b"))ms.push({f:60,t:62,p,c:"",cs:1});
+     if(cs.includes("Q")&&!b[59]&&!b[58]&&!b[57]&&b[56]==="R"&&!attacked(b,60,"b")&&!attacked(b,59,"b")&&!attacked(b,58,"b"))ms.push({f:60,t:58,p,c:"",cs:1})}
+    if(!w&&s===4){if(cs.includes("k")&&!b[5]&&!b[6]&&b[7]==="r"&&!attacked(b,4,"w")&&!attacked(b,5,"w")&&!attacked(b,6,"w"))ms.push({f:4,t:6,p,c:"",cs:1});
+     if(cs.includes("q")&&!b[3]&&!b[2]&&!b[1]&&b[0]==="r"&&!attacked(b,4,"w")&&!attacked(b,3,"w")&&!attacked(b,2,"w"))ms.push({f:4,t:2,p,c:"",cs:1})}}}
+  else{const dirs=u==="R"?RD:u==="B"?BD:KG;for(const[a,c]of dirs){let x=f+a,y=r+c;while(x>=0&&x<8&&y>=0&&y<8){const i=y*8+x;if(b[i]){if(col(b[i])===opp)ms.push({f:s,t:i,p,c:b[i]});break}ms.push({f:s,t:i,p,c:""});x+=a;y+=c}}}}
+ return ms}
+function make(st,m){const b=st.b.slice(),w=st.turn==="w";b[m.t]=m.pr||m.p;b[m.f]="";if(m.ep)b[m.t+(w?8:-8)]="";
+ if(m.cs){if(m.t===62){b[61]="R";b[63]=""}else if(m.t===58){b[59]="R";b[56]=""}else if(m.t===6){b[5]="r";b[7]=""}else if(m.t===2){b[3]="r";b[0]=""}}
+ let c=st.castle;const rm=s=>{if(s===60)c=c.replace(/[KQ]/g,"");else if(s===4)c=c.replace(/[kq]/g,"");else if(s===63)c=c.replace("K","");else if(s===56)c=c.replace("Q","");else if(s===7)c=c.replace("k","");else if(s===0)c=c.replace("q","")};rm(m.f);rm(m.t);
+ return{b,turn:w?"b":"w",castle:c,ep:m.dbl?(m.f+m.t)/2:-1,half:(m.p==="P"||m.p==="p"||m.c)?0:st.half+1,full:st.full+(w?0:1)}}
+function kingAttacked(b,color){const k=b.indexOf(color==="w"?"K":"k");return k>=0&&attacked(b,k,color==="w"?"b":"w")}
+function legal(st){return gen(st).filter(m=>!kingAttacked(make(st,m).b,st.turn))}
+function inCheck(st){return kingAttacked(st.b,st.turn)}
+const VAL={P:100,N:320,B:335,R:500,Q:900,K:0};
+function evalW(b){let s=0,mat=0;for(let i=0;i<64;i++){const p=b[i];if(p&&p!=="K"&&p!=="k"&&p!=="P"&&p!=="p")mat+=VAL[p.toUpperCase()]}
+ const endg=mat<2600;
+ for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const u=p.toUpperCase(),w=p===u,f=i%8,r=i>>3,c=(3.5-Math.abs(f-3.5))+(3.5-Math.abs(r-3.5));let v=VAL[u];
+  if(u==="N")v+=c*7-8;else if(u==="B")v+=c*3;else if(u==="Q")v+=c*1.5;
+  else if(u==="P")v+=(w?6-r:r-1)*(endg?16:7)+(f>1&&f<6?c*2.5:0);
+  else if(u==="R"){if(w?r===1:r===6)v+=18}
+  else if(u==="K"){v+=endg?c*8:((w?r===7:r===0)?14:-14)*(1)+((f>=5||f<=2)?10:0)}
+  s+=w?v:-v}return s}
+const evalS=st=>evalW(st.b)*(st.turn==="w"?1:-1);
+const score=m=>(m.c?VAL[m.c.toUpperCase()]*10-VAL[m.p.toUpperCase()]/10+1000:0)+(m.pr?800:0);
+const order=ms=>ms.sort((a,b)=>score(b)-score(a));
+function qs(st,a,bt,d){const sp=evalS(st);if(sp>=bt)return sp;if(sp>a)a=sp;if(!d)return a;
+ const ms=order(gen(st).filter(m=>m.c));for(const m of ms){if(m.c==="K"||m.c==="k")return 50000;const n=make(st,m);if(kingAttacked(n.b,st.turn))continue;const v=-qs(n,-bt,-a,d-1);if(v>a){a=v;if(a>=bt)break}}return a}
+function nega(st,d,a,bt,ply){if(d<=0)return qs(st,a,bt,4);const ms=legal(st);if(!ms.length)return inCheck(st)?-99999+ply:0;if(st.half>=100)return 0;
+ order(ms);for(const m of ms){const v=-nega(make(st,m),d-1,-bt,-a,ply+1);if(v>a){a=v;if(a>=bt)break}}return a}
+function best(st,depth,noise){const ms=legal(st);if(!ms.length)return null;order(ms);let bm=ms[0],bv=-1e9;
+ for(const m of ms){let v=-nega(make(st,m),depth-1,-1e9,noise?1e9:-bv,1);if(noise)v+=Math.random()*noise;if(v>bv){bv=v;bm=m}}best.v=bv;return bm}
+function san(st,m,ms){const u=m.p.toUpperCase();let s;
+ if(m.cs)s=m.t%8===6?"O-O":"O-O-O";
+ else{s="";if(u!=="P"){s=u;const amb=ms.filter(x=>x.p===m.p&&x.t===m.t&&x.f!==m.f);if(amb.length)s+=amb.some(x=>x.f%8===m.f%8)?nm(m.f)[1]:nm(m.f)[0]}
+  if(m.c){if(u==="P")s+=nm(m.f)[0];s+="x"}s+=nm(m.t);if(m.pr)s+="="+m.pr.toUpperCase()}
+ const n=make(st,m);if(inCheck(n))s+=legal(n).length?"+":"#";return s}
+function result(st){const ms=legal(st);if(!ms.length)return inCheck(st)?(st.turn==="w"?"b":"w"):"stale";if(st.half>=100)return"draw";
+ const pcs=st.b.filter(Boolean);if(pcs.length===2||(pcs.length===3&&pcs.some(p=>"NBnb".includes(p))))return"draw";return null}
+/* ================= ENGINE END ================= */
+/* ---- Strong search (iterative deepening + TT + PVS + null move + LMR) ---- */
+const PST_N=[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,5,5,0,-20,-40,-30,5,10,15,15,10,5,-30,-30,0,15,20,20,15,0,-30,-30,5,15,20,20,15,5,-30,-30,0,10,15,15,10,0,-30,-40,-20,0,0,0,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50];
+const PST_B=[-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,10,10,5,0,-10,-10,5,5,10,10,5,5,-10,-10,0,10,10,10,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20];
+const PST_P=[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0];
+const PST_R=[0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,5,5,0,0,0];
+const PST_Q=[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20];
+const PST_KM=[-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20];
+const PST_KE=[-50,-40,-30,-20,-20,-30,-40,-50,-30,-20,-10,0,0,-10,-20,-30,-30,-10,20,30,30,20,-10,-30,-30,-10,30,40,40,30,-10,-30,-30,-10,30,40,40,30,-10,-30,-30,-10,20,30,30,20,-10,-30,-30,-30,0,0,0,0,-30,-30,-50,-30,-30,-30,-30,-30,-30,-50];
+const SV={P:100,N:320,B:330,R:500,Q:900,K:0};
+function eval2(b){let s=0,mat=0,bw=0,bb=0;const pf=[[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]];
+ for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const u=p.toUpperCase();if(u!=="K"&&u!=="P")mat+=SV[u];if(u==="P")pf[p===u?0:1][i%8]++;if(p==="B")bw++;if(p==="b")bb++}
+ const endg=mat<1600;
+ for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const u=p.toUpperCase(),w=p===u,j=w?i:(7-(i>>3))*8+(i%8);let v=SV[u];
+  if(u==="P"){v+=PST_P[j];const f=i%8,me=pf[w?0:1];if(me[f]>1)v-=12;if((f===0||!me[f-1])&&(f===7||!me[f+1]))v-=14;
+   const op=pf[w?1:0];let passed=true;const r=i>>3;for(let k=Math.max(0,f-1);k<=Math.min(7,f+1)&&passed;k++){if(!op[k])continue;for(let rr=w?r-1:r+1;w?rr>=0:rr<8;rr+=w?-1:1){if(b[rr*8+k]===(w?"p":"P")){passed=false;break}}}
+   if(passed){const adv=w?6-r:r-1;v+=[0,8,14,24,40,65,100][Math.max(0,adv)]*(endg?1.6:1)}}
+  else if(u==="N")v+=PST_N[j];else if(u==="B")v+=PST_B[j];else if(u==="Q")v+=PST_Q[j];
+  else if(u==="R"){v+=PST_R[j];const f=i%8;const own=pf[w?0:1][f],op=pf[w?1:0][f];if(!own)v+=op?10:20}
+  else if(u==="K")v+=endg?PST_KE[j]:PST_KM[j];
+  s+=w?v:-v}
+ if(bw>=2)s+=30;if(bb>=2)s-=30;return s}
+const ev2=st=>eval2(st.b)*(st.turn==="w"?1:-1);
+const TT=new Map();let REP=new Set(),PATH=[];let SN=0,SDL=0,SSTOP=false,KIL=[],HIS={};
+const tkey=st=>st.b.join(",")+st.turn+st.castle+st.ep;
+const mkey=m=>m.f*64+m.t+(m.pr?4096:0);
+function sord(ms,tm,ply){const k=KIL[ply]||[];for(const m of ms){const mk=mkey(m);m.o=mk===tm?1e7:m.c?(SV[m.c.toUpperCase()]*10-SV[m.p.toUpperCase()]+1e6):(m.pr?9e5:(k[0]===mk||k[1]===mk)?8e5:(HIS[mk]||0))}ms.sort((a,b)=>b.o-a.o);return ms}
+function hasPieces(st){const w=st.turn==="w";for(const p of st.b)if(p&&"NBRQ".includes(p.toUpperCase())&&(p===p.toUpperCase())===w)return true;return false}
+function qs2(st,a,bt,d){if((++SN&1023)===0&&Date.now()>SDL)SSTOP=true;const sp=ev2(st);if(sp>=bt)return sp;if(sp>a)a=sp;if(d>6)return a;
+ const ms=gen(st).filter(m=>m.c||m.pr);sord(ms,-1,0);for(const m of ms){if(m.c&&sp+SV[m.c.toUpperCase()]+200<a&&!m.pr)continue;const n=make(st,m);if(kingAttacked(n.b,st.turn))continue;const v=-qs2(n,-bt,-a,d+1);if(v>a){a=v;if(a>=bt)break}}return a}
+function pvs(st,d,a,bt,ply,nul){if(SSTOP)return 0;if((++SN&1023)===0&&Date.now()>SDL){SSTOP=true;return 0}
+ if(ply&&st.half>=100)return 0;const chk=inCheck(st);if(chk)d++;if(d<=0)return qs2(st,a,bt,0);
+ const key=tkey(st);if(ply&&(REP.has(key)||PATH.includes(key)))return 0;const e=TT.get(key);let tm=-1;if(e){tm=e.m;if(e.d>=d&&ply){if(e.f===0)return e.v;if(e.f===1&&e.v>=bt)return e.v;if(e.f===2&&e.v<=a)return e.v}}
+ if(nul&&!chk&&d>=3&&ply&&hasPieces(st)&&ev2(st)>=bt){const ns={b:st.b,turn:st.turn==="w"?"b":"w",castle:st.castle,ep:-1,half:st.half+1,full:st.full};const v=-pvs(ns,d-3,-bt,-bt+1,ply+1,false);if(SSTOP)return 0;if(v>=bt)return bt}
+ const ms=sord(gen(st),tm,ply);let bestV=-1e9,bm=null,n=0,a0=a;PATH.push(key);
+ for(const m of ms){const nx=make(st,m);if(kingAttacked(nx.b,st.turn))continue;n++;let v;
+  if(n===1)v=-pvs(nx,d-1,-bt,-a,ply+1,true);
+  else{let r=(n>3&&d>=3&&!m.c&&!m.pr&&!chk)?(n>8?2:1):0;v=-pvs(nx,d-1-r,-a-1,-a,ply+1,true);if(v>a&&r)v=-pvs(nx,d-1,-a-1,-a,ply+1,true);if(v>a&&v<bt)v=-pvs(nx,d-1,-bt,-a,ply+1,true)}
+  if(SSTOP){PATH.pop();return 0}if(v>bestV){bestV=v;bm=m}if(v>a){a=v;if(a>=bt){if(!m.c){const mk=mkey(m),k=KIL[ply]||(KIL[ply]=[]);if(k[0]!==mk){k[1]=k[0];k[0]=mk}HIS[mk]=(HIS[mk]||0)+d*d}break}}}
+ PATH.pop();if(!n)return chk?-99999+ply:0;
+ if(TT.size>400000)TT.clear();TT.set(key,{d,v:bestV,f:bestV<=a0?2:bestV>=bt?1:0,m:bm?mkey(bm):-1});return bestV}
+function search(st,ms,maxD,hist){REP=new Set(hist||[]);PATH=[];const root=legal(st);if(!root.length)return null;if(root.length===1){search.v=0;search.d=0;return root[0]}
+ SDL=Date.now()+ms;SSTOP=false;SN=0;KIL=[];HIS={};if(TT.size>200000)TT.clear();let bm=root[0],bv=0;
+ for(let d=1;d<=(maxD||64);d++){let a=-1e9,b=1e9,cur=null,cv=-1e9;const e=TT.get(tkey(st));sord(root,e?e.m:(bm?mkey(bm):-1),0);
+  for(const m of root){const n=make(st,m);let v=cur?-pvs(n,d-1,-a-1,-a,1,true):-pvs(n,d-1,-b,-a,1,true);if(!SSTOP&&cur&&v>a)v=-pvs(n,d-1,-b,-a,1,true);if(SSTOP)break;if(v>cv){cv=v;cur=m}if(v>a)a=v}
+  if(SSTOP&&!cur)break;if(cur){bm=cur;bv=cv;TT.set(tkey(st),{d,v:cv,f:0,m:mkey(cur)})}search.d=d;if(SSTOP||Math.abs(bv)>90000||Date.now()>SDL-ms*0.45)break}
+ search.v=bv;return bm}
+</script>
+<script>
+{
+/* Supabase: paste the same "anon public" key as in the app. Never the service_role key. */
+const SUPA={url:"https://phduqttimwmazijjibnf.supabase.co",key:"sb_publishable_wLMKF83_QSXrpUnipa80vg_Ms0w9ijr"};
+const D={"arenas": [{"id": "colombo", "si": "කොළඹ", "en": "Colombo", "fee": 250, "rw": 500, "lv": 1}, {"id": "dambulla", "si": "දඹුල්ල", "en": "Dambulla", "fee": 500, "rw": 1000, "lv": 1}, {"id": "anuradhapura", "si": "අනුරාධපුරය", "en": "Anuradhapura", "fee": 1000, "rw": 2000, "lv": 2}, {"id": "galle", "si": "ගාල්ල", "en": "Galle", "fee": 2500, "rw": 5000, "lv": 3}, {"id": "southern", "si": "දකුණු පළාත", "en": "Southern", "fee": 3500, "rw": 7000, "lv": 4}, {"id": "jaffna", "si": "යාපනය", "en": "Jaffna", "fee": 5000, "rw": 10000, "lv": 5}, {"id": "trinco", "si": "ත්‍රිකුණාමලය", "en": "Trincomalee", "fee": 7500, "rw": 15000, "lv": 6}, {"id": "kandy", "si": "මහනුවර", "en": "Kandy", "fee": 10000, "rw": 20000, "lv": 8}, {"id": "sigiriya", "si": "සීගිරිය", "en": "Sigiriya", "fee": 25000, "rw": 50000, "lv": 10}, {"id": "nuwara", "si": "නුවරඑළිය", "en": "Nuwara Eliya", "fee": 35000, "rw": 70000, "lv": 11}, {"id": "ella", "si": "ඇල්ල", "en": "Ella", "fee": 50000, "rw": 100000, "lv": 12}], "boards": [{"id": "csl", "p": 0, "si": "චෙස් ශ්‍රී ලංකා", "en": "Chess Sri Lanka"}, {"id": "bw", "p": 0, "si": "කළු සුදු", "en": "Black & White"}, {"id": "wood", "p": 0, "si": "ලී", "en": "Wood"}, {"id": "green", "p": 2500, "si": "කොළ ක්ලැසික්", "en": "Green Classic"}, {"id": "marble", "p": 5000, "si": "කිරිගරුඬ", "en": "Marble"}, {"id": "ocean", "p": 10000, "si": "සාගර නිල්", "en": "Ocean Blue"}, {"id": "night", "p": 20000, "si": "රාත්‍රී", "en": "Night"}, {"id": "sakura", "p": 35000, "si": "රෝස මල්", "en": "Sakura Pink"}, {"id": "rose", "p": 50000, "si": "රාජකීය ලී", "en": "Royal Rosewood"}, {"id": "emerald", "p": 75000, "si": "මරකත රන්", "en": "Emerald Gold"}, {"id": "galaxy", "p": 100000, "si": "දම් මන්දාකිනිය", "en": "Purple Galaxy"}, {"id": "lava", "p": 150000, "si": "ගිනි කඳු", "en": "Lava"}, {"id": "ice", "p": 200000, "si": "අයිස් ස්ඵටික", "en": "Ice Crystal"}, {"id": "gold", "p": 300000, "si": "රාජකීය රන්", "en": "Royal Gold"}, {"id": "lanka", "p": 500000, "si": "ශ්‍රී ලංකා", "en": "Sri Lanka"}], "psets": [{"id": "classic", "p": 0, "si": "සාමාන්‍ය", "en": "Classic"}, {"id": "silver", "p": 3000, "si": "රිදී සෙබළු", "en": "Silver Knights"}, {"id": "bronze", "p": 8000, "si": "ලෝකඩ", "en": "Bronze"}, {"id": "gold", "p": 15000, "si": "රන් සහ රිදී", "en": "Gold & Silver"}, {"id": "jade", "p": 40000, "si": "මරකත", "en": "Emerald"}, {"id": "ruby", "p": 100000, "si": "නිල් සහ රතු මැණික්", "en": "Sapphire & Ruby"}, {"id": "amethyst", "p": 250000, "si": "දම් මැණික්", "en": "Amethyst"}, {"id": "fire", "p": 750000, "si": "ගිනි සහ අයිස්", "en": "Fire & Ice"}, {"id": "diamond", "p": 2000000, "si": "දියමන්ති", "en": "Diamond"}, {"id": "legend", "p": 35000000, "si": "රන් පුරාවෘත්තය", "en": "Legend Gold"}], "exch": [[100, 1], [500, 5], [1000, 10], [2500, 25], [5000, 50], [7500, 75]]};
+const SPIN0=[{c:100,g:0,w:22},{c:0,g:1,w:16},{c:250,g:0,w:20},{c:500,g:0,w:12},{c:0,g:3,w:9},{c:1000,g:0,w:4},{c:200,g:0,w:18},{c:0,g:5,w:3}];
+const DEF={contactPhone:"0779110452",xmasOn:true,xmasFrom:"2026-12-08",xmasTo:"2026-12-25",otpOn:false,mailMorning:true,mailUpd:true,aiOn:true,aiDaily:40,spinOn:true,spinFree:true,spinCost:5,spinHours:24,updOn:true,updVer:"2.0",updTitle:"",updMsg:"",updItems:null,updForce:false,storeUrl:"",spinPrizes:SPIN0,free:true,maint:false,maintMsg:"",announceOn:false,announce:"",adOn:true,coursePrice:1250,startCoins:500,startGems:3,giftCoins:100,giftGems:1,gemRs:25,coinRs:0.6,searchSec:25,turnSec:15,codes:[],smsOn:false,rankMin:5,gemDaily:15,aiFree:10,aiGem:1,arenas:{},boards:{},psets:{},exch:D.exch};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let SB=null,demo=false,C={},saved="";
+let tT;function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>e.classList.remove("on"),2600)}
+const esc=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function dirty(){$("#save").classList.toggle("on",JSON.stringify(C)!==saved)}
+/* ----- build tables ----- */
+function build(){
+ $("#arT").innerHTML=D.arenas.map(a=>{const o=C.arenas[a.id]||{};return `<tr><td class="nm"><b>${a.si}</b><small>${a.en}</small></td><td><input class="i" type="number" min="0" data-a="${a.id}" data-f="fee" value="${o.fee??a.fee}"></td><td><input class="i" type="number" min="0" data-a="${a.id}" data-f="rw" value="${o.rw??a.rw}"></td><td><input class="i" type="number" min="1" style="min-width:48px" data-a="${a.id}" data-f="lv" value="${o.lv??a.lv}"></td><td><button class="sw${o.off?"":" on"}" data-ao="${a.id}"></button></td></tr>`}).join("");
+ const pt=(L,key)=>L.map(b=>`<tr><td class="nm"><b>${b.si}</b><small>${b.en}</small></td><td style="width:40%"><input class="i" type="number" min="0" data-st="${key}" data-id="${b.id}" value="${C[key][b.id]??b.p}"></td></tr>`).join("");
+ $("#bdT").innerHTML=pt(D.boards,"boards");$("#psT").innerHTML=pt(D.psets,"psets");
+ $("#spT").innerHTML=(C.spinPrizes||[]).map((r,i)=>`<tr><td><b>${i+1}</b></td>${["c","g","w"].map(k=>`<td><input class="i" type="number" min="0" data-sp="${i}" data-j="${k}" value="${r[k]||0}"></td>`).join("")}</tr>`).join("");
+ $("#exT").innerHTML=(C.exch||[]).map((r,i)=>`<tr><td><input class="i" type="number" min="1" data-ex="${i}" data-j="0" value="${r[0]}"></td><td><input class="i" type="number" min="1" data-ex="${i}" data-j="1" value="${r[1]}"></td></tr>`).join("");
+ $$("[data-k]").forEach(el=>{const k=el.dataset.k;if(el.classList.contains("sw"))el.classList.toggle("on",!!C[k]);else el.value=C[k]??""});
+ $("#codes").value=(C.codes||[]).join("\n");$("#updItems").value=(C.updItems||[]).join("\n");freeUI();chalBuild();dirty()}
+function freeUI(){$("#freeCard").classList.toggle("on",!!C.free);$("#freeState").textContent=C.free?"ON":"OFF";$("#spinFreeCard").classList.toggle("on",C.spinFree!==false);$("#spinFreeState").textContent=C.spinFree!==false?"ON":"OFF"}
+/* ----- edits ----- */
+document.addEventListener("click",e=>{const b=e.target.closest(".sw");if(!b||b.id==="pmP"||b.id==="pmB")return;
+ if(b.dataset.k){C[b.dataset.k]=!C[b.dataset.k];b.classList.toggle("on",!!C[b.dataset.k]);if(b.dataset.k==="spinFree"){freeUI();toast(C.spinFree?"රෝදය නොමිලේ — ON (Save කරන්න)":"රෝදයට මැණික් ගෙවන්න ඕන — OFF (Save කරන්න)")}if(b.dataset.k==="free"){freeUI();toast(C.free?"පාඨමාලාව නොමිලේ — ON (Save කරන්න)":"පාඨමාලාව ගෙවිය යුතුයි — OFF (Save කරන්න)")}}
+ else if(b.dataset.ao){const o=C.arenas[b.dataset.ao]=C.arenas[b.dataset.ao]||{};o.off=!o.off;b.classList.toggle("on",!o.off)}dirty()});
+document.addEventListener("input",e=>{const el=e.target;if(el.closest&&el.closest("#p-upd"))return;
+ if(el.dataset.k){C[el.dataset.k]=el.type==="number"?(el.value===""?"":+el.value):el.value}
+ else if(el.dataset.a){const o=C.arenas[el.dataset.a]=C.arenas[el.dataset.a]||{};o[el.dataset.f]=el.value===""?"":+el.value}
+ else if(el.dataset.st){C[el.dataset.st][el.dataset.id]=el.value===""?"":+el.value}
+ else if(el.dataset.sp){C.spinPrizes[+el.dataset.sp][el.dataset.j]=+el.value||0}
+ else if(el.dataset.ex){C.exch[+el.dataset.ex][+el.dataset.j]=+el.value||1}
+ else if(el.id==="updItems"){const L=el.value.split("\n").map(s=>s.trim()).filter(Boolean);C.updItems=L.length?L:null}
+ else if(el.id==="codes"){C.codes=el.value.split(/\s+/).map(s=>s.trim().toUpperCase()).filter(Boolean)}else return;dirty()});
+$("#genCode").onclick=()=>{const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let c="CSL-";const r=crypto.getRandomValues(new Uint8Array(6));r.forEach(x=>c+=A[x%A.length]);C.codes=[...(C.codes||[]),c];$("#codes").value=C.codes.join("\n");dirty();navigator.clipboard&&navigator.clipboard.writeText(c).catch(()=>{});toast(c+" — copy වුණා")};
+$("#resetAll").onclick=()=>{if(!confirm("සියලුම සැකසුම් මුල් අගයන්ට reset කරන්නද?"))return;C=JSON.parse(JSON.stringify(DEF));build()};
+$("#undo").onclick=()=>{C=JSON.parse(saved);build()};
+$$("#tabs button").forEach(b=>b.onclick=()=>{$$("#tabs button").forEach(x=>x.classList.toggle("on",x===b));$$(".pane").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));if(b.dataset.p==="players")loadPlayers();if(b.dataset.p==="fb"){fbLoad();gmLoad();dlLoad()}scrollTo({top:0,behavior:"smooth"})});
+/* ===== v1: challenges, products, feedback, game review ===== */
+const CH0={paid:false,base:5,perRank:1,top10:20,max:150,title:300,tc:10,inc:5,grace:90,maxDeclines:3,inactiveDays:14};
+const PR0=[{id:"gems_100",gems:100},{id:"gems_550",gems:550},{id:"gems_1200",gems:1200},{id:"course_full",pro:true}];
+function chalBuild(){C.chal=Object.assign({},CH0,C.chal||{});if(!Array.isArray(C.products)||!C.products.length)C.products=JSON.parse(JSON.stringify(PR0));
+ $$("[data-ck]").forEach(el=>{const k=el.dataset.ck;if(el.classList.contains("sw"))el.classList.toggle("on",!!C.chal[k]);else el.value=C.chal[k]??""});
+ $("#prT").innerHTML=C.products.map((p,i)=>`<tr><td><input class="i" data-pr="${i}" data-j="id" value="${(p.id||"").replace(/"/g,"")}" style="min-width:120px"></td><td><input class="i" type="number" min="0" data-pr="${i}" data-j="gems" value="${p.gems||0}"></td><td><button class="sw${p.pro?" on":""}" data-prp="${i}"></button></td><td><button class="sw${p.on===false?"":" on"}" data-pron="${i}"></button></td><td><button class="btn ghost" data-prdel="${i}" style="padding:6px 10px">✕</button></td></tr>`).join("");
+ const c=C.chal,ex=Math.min(c.max,c.base+(30-10)*c.perRank+c.top10);$("#chFeeEx").innerHTML=`උදා: 30 වෙනියා 10 වෙනියාට අභියෝග කළොත් = 💎 ${ex} · Champion ට = 💎 ${c.title} · ${c.paid?"🟢 දැන් ගාස්තු ON":"⚪ දැන් ඔක්කොම නොමිලේ"}`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ck].sw,[data-prp],[data-pron],[data-prdel]");if(!b)return;e.stopPropagation();
+ if(b.dataset.ck){C.chal[b.dataset.ck]=!C.chal[b.dataset.ck];if(b.dataset.ck==="paid"&&C.chal.paid)toast("⚠️ ගාස්තු ON — OTP දැම්මද කියලා බලන්න. Save කරන්න")}
+ else if(b.dataset.prp){const p=C.products[+b.dataset.prp];p.pro=!p.pro;if(p.pro)p.gems=0}
+ else if(b.dataset.pron){const p=C.products[+b.dataset.pron];p.on=p.on===false}
+ else if(b.dataset.prdel){if(!confirm("මේ නිෂ්පාදනය අයින් කරන්නද?"))return;C.products.splice(+b.dataset.prdel,1)}
+ chalBuild();dirty()},true);
+document.addEventListener("input",e=>{const el=e.target;if(el.dataset.ck){C.chal[el.dataset.ck]=el.value===""?"":+el.value;chalBuild();dirty()}
+ else if(el.dataset.pr){const p=C.products[+el.dataset.pr];if(el.dataset.j==="id")p.id=el.value.trim().toLowerCase().replace(/[^a-z0-9_.]/g,"");else p.gems=+el.value||0;dirty()}});
+$("#prAdd").onclick=()=>{C.products.push({id:"gems_new",gems:50});chalBuild();dirty()};
+/* feedback inbox */
+let FB=[],fbS="new",gmK="paid";
+const KNM={rule:"♟️ නීතිය",bug:"🐞 දෝෂය",idea:"💡 යෝජනාව",cheat:"🚩 වංචාව",other:"💬 වෙනත්"};
+const escA=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function fbLoad(){if(demo){$("#fbL").innerHTML='<p class="d">Supabase සම්බන්ධ කළාම පැමිණිලි මෙතන පේනවා.</p>';return}
+ const {data,error}=await SB.rpc("admin_feedback",{p_status:fbS||null});if(error){toast(error.message);return}FB=Array.isArray(data)?data:[];
+ $("#fbL").innerHTML=FB.length?FB.map(f=>`<div class="fbr"><div class="fbh"><b>${KNM[f.kind]||f.kind}</b> <span>${escA(f.nick)} · ID ${escA(f.pid)}</span><small>${new Date(f.created_at).toLocaleString()} · v${escA(f.ver||"")}</small></div><p>${escA(f.body)}</p>${f.moves?`<p class="mv">♟ ${escA(f.moves).slice(0,400)}</p>`:""}${f.fen?`<a href="https://lichess.org/analysis/standard/${encodeURIComponent(f.fen)}" target="_blank" rel="noopener">🔎 බෝඩ් එක බලන්න</a>`:""}
+  <div class="fba"><input class="i" placeholder="ක්‍රීඩකයාට පිළිතුර (app එකේ පේනවා)" data-rep="${f.id}" value="${escA(f.reply||"")}"><input class="i" type="number" min="0" placeholder="කාසි තෑග්ග" data-rw="${f.id}" style="max-width:110px">
+  <button class="btn" data-fs="seen" data-id="${f.id}">👀</button><button class="btn" data-fs="fixed" data-id="${f.id}">✅ හැදුවා</button><button class="btn ghost" data-fs="no" data-id="${f.id}">ℹ️ නිවැරදියි</button></div></div>`).join(""):'<p class="d">මුකුත් නැහැ 🎉</p>';
+ $$("#fbL [data-fs]").forEach(b=>b.onclick=async()=>{const id=+b.dataset.id,rep=$(`[data-rep="${id}"]`).value,rw=+$(`[data-rw="${id}"]`).value||0;const {data,error}=await SB.rpc("admin_feedback_set",{p_id:id,p_status:b.dataset.fs,p_reply:rep,p_coins:rw});toast(error?error.message:data==="ok"?"✓ Save වුණා":data);fbLoad()})}
+$$("#fbF button").forEach(b=>b.onclick=()=>{$$("#fbF button").forEach(x=>x.classList.toggle("on",x===b));fbS=b.dataset.s;fbLoad()});
+$("#fbCopy").onclick=()=>{const L=FB.map((f,i)=>`${i+1}. [${f.kind}] ${f.body}${f.moves?"\n   Moves: "+f.moves:""}${f.fen?"\n   FEN: "+f.fen:""} (v${f.ver||"?"})`).join("\n");const txt="Chess Sri Lanka — ක්‍රීඩකයන්ගේ පැමිණිලි ("+FB.length+"):\n"+L;
+ (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("✓ Copy වුණා — Claude ට paste කරන්න"),()=>{prompt("Copy කරගන්න:",txt)})};
+/* game review with the same engine as the app */
+async function gmLoad(){if(demo){$("#gmL").innerHTML='<p class="d">Supabase සම්බන්ධ කළාම තරඟ මෙතන පේනවා.</p>';return}
+ const {data,error}=await SB.rpc("admin_games",{p_kind:gmK});if(error){toast(error.message);return}const L=Array.isArray(data)?data:[];
+ $("#gmL").innerHTML=L.length?L.map(m=>`<div class="fbr" data-m="${m.id}"><div class="fbh"><b>${m.title?"🏆 ":""}${escA(m.wnick)} (${m.welo}) vs ${escA(m.bnick)} (${m.belo})</b><small>${new Date(m.ended_at||m.last_at||Date.now()).toLocaleString()} · ${m.result==="w"?"සුදු ජය":m.result==="b"?"කළු ජය":m.result==="d"?"සම":"අවලංගු"} · ${escA(m.reason||"")} · 💎 ${m.fee} · පියවර ${(m.moves||[]).length}</small></div>
+  <div class="fba"><button class="btn" data-chk="${m.id}">🔍 Engine check</button>${m.fee>0?`<button class="btn ghost" data-ref="${m.id}">↩️ මැණික් ආපහු</button>`:""}<span class="ck" id="ck-${m.id}"></span></div></div>`).join(""):'<p class="d">තරඟ නැහැ</p>';
+ $$("#gmL [data-chk]").forEach(b=>b.onclick=()=>engCheck(L.find(x=>x.id===b.dataset.chk)));
+ $$("#gmL [data-ref]").forEach(b=>b.onclick=async()=>{if(!confirm("ගෙවූ කෙනාට මැණික් ආපහු දෙන්නද?"))return;const {data,error}=await SB.rpc("admin_refund",{p_match:b.dataset.ref});toast(error?error.message:data==="ok"?"✓ ආපහු දුන්නා":data);gmLoad()})}
+$$("#gmF button").forEach(b=>b.onclick=()=>{$$("#gmF button").forEach(x=>x.classList.toggle("on",x===b));gmK=b.dataset.g;gmLoad()});
+async function engCheck(m){const out=$("#ck-"+m.id);let st=parseFEN(START);const hits={w:[0,0],b:[0,0]};const mv=m.moves||[];
+ for(let i=0;i<mv.length;i++){const u=mv[i],f=sq(u.slice(0,2)),t2=sq(u.slice(2,4));const side=st.turn;
+  if(i>=8){out.textContent="⏳ "+Math.round(100*i/mv.length)+"%";await new Promise(r=>setTimeout(r,0));const bm=search(st,250,0,[]);if(bm){hits[side][1]++;if(bm.f===f&&bm.t===t2)hits[side][0]++}}
+  const m2=legal(st).find(x=>x.f===f&&x.t===t2&&((x.pr||"").toLowerCase()===(u[4]||"")));if(!m2)break;st=make(st,m2)}
+ const pc=s=>hits[s][1]?Math.round(100*hits[s][0]/hits[s][1]):0,tag=p=>p>=90?"🔴":p>=75?"🟠":"🟢";
+ out.innerHTML=`${tag(pc("w"))} ${escA(m.wnick)}: ${pc("w")}% · ${tag(pc("b"))} ${escA(m.bnick)}: ${pc("b")}% <small>(engine එකට ගැළපීම)</small>`}
+/* deletion requests */
+async function dlLoad(){if(demo)return;const {data}=await SB.rpc("admin_deletions");const L=Array.isArray(data)?data:[];
+ $("#dlL").innerHTML=L.length?L.map(d=>`<div class="fbr"><b>ID ${escA(d.pid||"-")} · ${escA(d.phone||"")}</b> <small>${new Date(d.created_at).toLocaleString()}</small><p>${escA(d.note||"")}</p><button class="btn" data-del="${d.id}" data-pid="${escA(d.pid||"")}">🗑️ ගිණුම මකන්න</button></div>`).join(""):'<p class="d">ඉල්ලීම් නැහැ</p>';
+ $$("#dlL [data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("ID "+b.dataset.pid+" ගිණුම සම්පූර්ණයෙන්ම මකන්නද?"))return;const {data,error}=await SB.rpc("admin_delete_player",{p_pid:b.dataset.pid,p_req:+b.dataset.del});toast(error?error.message:data);dlLoad()})}
+/* ----- save / load ----- */
+function clean(){const o=JSON.parse(JSON.stringify(C));for(const id in o.arenas){const a=o.arenas[id];for(const k in a)if(a[k]==="")delete a[k]}["boards","psets"].forEach(k=>{for(const id in o[k])if(o[k][id]==="")delete o[k][id]});return o}
+$("#doSave").onclick=async()=>{const data=clean();
+ if(demo){localStorage.setItem("csl_cfg",JSON.stringify(data));saved=JSON.stringify(C);dirty();toast("✓ Save වුණා (demo)");return}
+ const {error}=await SB.from("app_config").update({data,updated_at:new Date().toISOString()}).eq("id",1);
+ if(error){toast("Save වුණේ නැහැ: "+error.message);return}saved=JSON.stringify(C);dirty();toast("✓ Save වුණා — app එක විනාඩියක් ඇතුළත වෙනස් වෙනවා")};
+async function loadCfg(){let data={};if(demo){try{data=JSON.parse(localStorage.getItem("csl_cfg")||"{}")}catch(e){}}else{const r=await SB.from("app_config").select("data").eq("id",1).maybeSingle();data=(r.data&&r.data.data)||{}}
+ C=Object.assign(JSON.parse(JSON.stringify(DEF)),data);C.arenas=C.arenas||{};C.boards=C.boards||{};C.psets=C.psets||{};if(!Array.isArray(C.spinPrizes)||C.spinPrizes.length<4)C.spinPrizes=JSON.parse(JSON.stringify(SPIN0));if(!Array.isArray(C.exch)||!C.exch.length)C.exch=JSON.parse(JSON.stringify(D.exch));saved=JSON.stringify(C);build();loadStats();otaShow();vipShow()}
+async function loadStats(){if(demo){["#sPl","#sTd","#sPro","#sBan"].forEach(s=>$(s).textContent="–");return}const {data}=await SB.rpc("admin_stats");if(data){$("#sPl").textContent=data.players;$("#sTd").textContent=data.today;$("#sPro").textContent=data.pro;$("#sBan").textContent=data.banned}}
+/* ----- players ----- */
+let PL=[],cur=null;
+async function loadPlayers(){if(demo){$("#plList").innerHTML='<p class="d" style="margin-top:12px">Supabase සම්බන්ධ කළාම ක්‍රීඩකයෝ මෙතන පේනවා.</p>';return}
+ const {data,error}=await SB.from("profiles").select("id,nick,pid,coins,gems,wins,rating,pro,banned,created_at").order("created_at",{ascending:false}).limit(500);if(error){toast(error.message);return}PL=data||[];drawPlayers()}
+function drawPlayers(){const q=$("#q").value.trim().toLowerCase();const L=PL.filter(p=>!q||(p.nick||"").toLowerCase().includes(q)||(p.pid||"").includes(q));
+ $("#plList").innerHTML=L.slice(0,200).map(p=>`<div class="pl"><span class="av">${esc((p.nick||"?")[0].toUpperCase())}</span><div class="l"><b>${esc(p.nick)}${p.pro?'<span class="tag pro">PRO</span>':""}${p.banned?'<span class="tag ban">BAN</span>':""}</b><small>ID ${esc(p.pid)} · 🪙 ${Number(p.coins).toLocaleString()} · 💎 ${p.gems} · ජය ${p.wins}</small></div><button class="btn l" data-pl="${p.id}" style="padding:8px 12px">වෙනස් කරන්න</button></div>`).join("")||'<p class="d" style="margin-top:12px">කවුරුත් නැහැ</p>';
+ $$("[data-pl]").forEach(b=>b.onclick=()=>openP(b.dataset.pl))}
+$("#q").oninput=drawPlayers;
+function openP(id){cur=PL.find(p=>p.id===id);if(!cur)return;$("#pmN").textContent=cur.nick;$("#pmI").textContent="ID "+cur.pid;$("#pmC").value=cur.coins;$("#pmG").value=cur.gems;$("#pmP").classList.toggle("on",!!cur.pro);$("#pmB").classList.toggle("on",!!cur.banned);$("#pm").classList.add("on")}
+$("#pmP").onclick=()=>$("#pmP").classList.toggle("on");$("#pmB").onclick=()=>$("#pmB").classList.toggle("on");
+$("#pmX").onclick=()=>$("#pm").classList.remove("on");
+$("#pmS").onclick=async()=>{const a={p_id:cur.id,p_coins:+$("#pmC").value||0,p_gems:+$("#pmG").value||0,p_pro:$("#pmP").classList.contains("on"),p_banned:$("#pmB").classList.contains("on")};
+ const {error}=await SB.rpc("admin_set_player",a);if(error){toast(error.message);return}Object.assign(cur,{coins:a.p_coins,gems:a.p_gems,pro:a.p_pro,banned:a.p_banned});drawPlayers();$("#pm").classList.remove("on");toast("✓ "+cur.nick+" update වුණා");loadStats()};
+
+/* ----- update popup preview ----- */
+$("#updPrev").onclick=()=>{const it=(C.updItems&&C.updItems.length)?C.updItems:["🎡 දිනපතා වාසනා රෝදය — පැය 24කට වරක් නොමිලේ","🏰 අලුත් රාජකීය design එක","🟣 'චෙස් ශ්‍රී ලංකා' board එක නොමිලේ","🔍 තත්පර 25ක ක්‍රීඩක සෙවීම සහ අලුත් සංගීතය","📱 Phone අංකයෙන් ඉක්මන් login"];
+ $("#upV").textContent="v"+(C.updVer||"");$("#upT").textContent=C.updTitle||"🎉 සුපිරි අලුත් Update එකක් ආවා!";$("#upM").textContent=C.updMsg||"Chess Sri Lanka දැන් කලින්ටත් වඩා ලස්සනයි, වේගවත්. මේ තියෙන්නේ අලුත් දේවල්:";
+ $("#upL").innerHTML=it.map(x=>`<li>${esc(x)}</li>`).join("");$("#upX").textContent=C.storeUrl?"Update කරන්න":"නියමයි! 🎉";$("#upm").classList.add("on")};
+$("#upX").onclick=()=>$("#upm").classList.remove("on");
+/* ----- password ----- */
+$("#npGo").onclick=async()=>{const m=$("#npMsg"),a=$("#np1").value,b=$("#np2").value;m.className="msg err";
+ if(a.length<8)return m.textContent="අකුරු 8කට වඩා දිග password එකක් දාන්න";if(a!==b)return m.textContent="Password දෙක සමාන නැහැ";if(demo||!SB)return m.textContent="Demo mode එකේ password වෙනස් කරන්න බැහැ";
+ const {error}=await SB.auth.updateUser({password:a});if(error)return m.textContent=error.message;m.className="msg";m.style.color="var(--ok)";m.textContent="✓ Password වෙනස් වුණා";$("#np1").value=$("#np2").value="";toast("✓ Password වෙනස් වුණා")};
+$("#fpw").onclick=async()=>{const m=$("#lmsg"),e=$("#lm").value.trim();m.className="msg err";if(!e)return m.textContent="මුලින්ම email එක දාන්න";if(!SB)return m.textContent="Supabase සම්බන්ධ නැහැ";
+ const {error}=await SB.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});if(error)return m.textContent=error.message;m.className="msg";m.style.color="var(--ok)";m.textContent="✓ Password reset link එක email එකට යැව්වා"};
+$("#rf").onsubmit=async e=>{e.preventDefault();const a=$("#rp1").value;if(a!==$("#rp2").value){toast("Password දෙක සමාන නැහැ");return}const {error}=await SB.auth.updateUser({password:a});if(error){toast(error.message);return}
+ toast("✓ අලුත් password එක save වුණා");const ok=await SB.rpc("is_admin");const {data}=await SB.auth.getUser();if(ok.data&&data.user)enter(data.user.email);else{$("#lmsg").textContent="මේ ගිණුමට admin අවසර නැහැ"}};
+/* ----- CSV ----- */
+$("#csv").onclick=async()=>{if(demo||!SB){toast("Supabase සම්බන්ධ කළාම පාවිච්චි කරන්න පුළුවන්");return}if(!PL.length)await loadPlayers();
+ const cols=["nick","pid","coins","gems","wins","rating","pro","banned","created_at"];const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+ const csv="\ufeff"+cols.join(",")+"\n"+PL.map(p=>cols.map(c=>q(p[c])).join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="chess-players.csv";a.click();toast("✓ "+PL.length+" ක්‍රීඩකයෝ")};
+/* ----- login ----- */
+function enter(label){$("#acWho").textContent="Login: "+label;$("#login").hidden=true;$("#login").style.display="none";$("#app").hidden=false;$("#who").textContent=label;$("#demoNote").hidden=!demo;loadCfg()}
+$("#lf").onsubmit=async e=>{e.preventDefault();const m=$("#lmsg");m.className="msg";if(!SB){m.className="msg err";m.textContent="Supabase key එක admin/index.html එකට දාලා නැහැ";return}
+ m.textContent="Login වෙමින්…";const {data,error}=await SB.auth.signInWithPassword({email:$("#lm").value.trim(),password:$("#lp").value});if(error){m.className="msg err";m.textContent="Email හෝ password වැරදියි";return}
+ const ok=await SB.rpc("is_admin");if(!ok.data){await SB.auth.signOut();m.className="msg err";m.textContent="මේ ගිණුමට admin අවසර නැහැ";return}enter(data.user.email)};
+$("#pf").onsubmit=async e=>{e.preventDefault();const m=$("#pmsg"),pin=$("#pin0x").value.trim();m.className="msg";if(!SB){m.className="msg err";m.textContent="Supabase සම්බන්ධ වෙන්න බැහැ — internet බලන්න";return}
+ if(!/^[0-9]{4,10}$/.test(pin)){m.className="msg err";m.textContent="PIN එක ඉලක්කම් වලින් දාන්න";return}
+ m.textContent="පරීක්ෂා කරමින්…";try{let {data:se}=await SB.auth.getSession();if(!se.session){const {error}=await SB.auth.signInAnonymously();if(error)throw error}
+  const {data,error}=await SB.rpc("admin_pin_login",{p_pin:pin});if(error)throw error;
+  if(data==="ok"){$("#pin0x").value="";enter("Admin (PIN)");if(pin==="00000")setTimeout(()=>toast("⚠️ PIN එක තවම 00000. 🚀 Update tab එකෙන් ඉක්මනට වෙනස් කරන්න!"),900);return}
+  m.className="msg err";m.textContent=data==="locked"?"වැරදි PIN 5 පාරක් — විනාඩි 10ක් ඉන්න":data==="wrong"?"PIN එක වැරදියි":"Login වෙන්න බැරි වුණා ("+data+")"}
+ catch(x){m.className="msg err";m.textContent="දෝෂයක්: "+String(x&&x.message||x).slice(0,90)+(/anonymous/i.test(String(x&&x.message))?" — Supabase එකේ Allow anonymous sign-ins ON කරන්න":"")}};
+$("#out").onclick=async()=>{if(SB&&!demo){try{await SB.rpc("admin_logout")}catch(e){}await SB.auth.signOut()}location.reload()};
+addEventListener("beforeunload",e=>{if(JSON.stringify(C)!==saved&&saved){e.preventDefault();e.returnValue=""}});
+addEventListener("load",async()=>{if(SUPA.key&&window.supabase){SB=window.supabase.createClient(SUPA.url,SUPA.key,{auth:{storageKey:"csl-admin-auth"}});SB.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){$("#lf").hidden=true;$("#fpw").hidden=true;$("#rf").hidden=false}});if(/type=recovery/.test(location.hash))return;const {data}=await SB.auth.getSession();if(data.session){const ok=await SB.rpc("is_admin");if(ok.data)enter(data.session.user.email)}}});
+
+document.addEventListener("click",async e=>{if(!e.target.closest("#mailTest"))return;const b=e.target.closest("#mailTest");
+ if(demo||!SB){toast("Demo එකේ email යවන්න බැහැ — සැබෑ admin login එකෙන් try කරන්න");return}
+ b.disabled=true;b.textContent="යවනවා…";try{const {data,error}=await SB.functions.invoke("mailer",{body:{type:"test"}});if(error)throw error;toast("✅ Emails "+(data&&data.sent||0)+"ක් යැව්වා — inbox එක බලන්න")}catch(err){toast("❌ යවන්න බැරි වුණා: Resend/mailer setup එක බලන්න")}b.disabled=false;b.textContent="එවන්න"});
+
+/* ----- App Update (OTA) ----- */
+const OTA_BASE=SUPA.url+"/storage/v1/object/public/app/";
+let otaText=null,otaBlob=null;
+const fmtMB=n=>(n/1048576).toFixed(1)+" MB";
+function otaShow(){const o=C&&C.ota;$("#otaNow").innerHTML=o&&o.ver?`✅ දැන් phone වලට යන්නේ: <b>${String(o.ver).replace(/[<>&]/g,"")}</b>${o.size?" · "+fmtMB(o.size):""}${o.note?"<br>📝 "+String(o.note).replace(/[<>&]/g,""):""}`:"ℹ️ දැනට අලුත් update එකක් නැහැ — phone වල තියෙන්නේ APK එකේ ආපු version එක.";$("#otaUndo").style.display=o&&o.ver?"":"none"}
+const pinGet=()=>localStorage.getItem("csl_demo_pin")||"00000";
+async function pinCheck(pin){if(demo)return pin===pinGet();const {data,error}=await SB.rpc("pin_ok",{p_pin:pin});if(error)throw error;return data===true}
+function otaMsg(t,ok){const m=$("#otaMsg");m.textContent=t;m.style.color=ok?"var(--ok,#1a8f4c)":"var(--bad)"}
+function otaBar(p){const b=$("#otaBar");b.style.display=p==null?"none":"";b.firstElementChild.style.width=(p||0)+"%"}
+$("#otaFile").addEventListener("change",async e=>{otaText=null;otaBlob=null;const f=e.target.files[0];$("#otaInfo").textContent="";if(!f)return;
+ if(!/\.html?$/i.test(f.name)){$("#otaInfo").textContent="❌ .html ගොනුවක් විතරයි";return}
+ if(f.size>30*1048576){$("#otaInfo").textContent="❌ ගොනුව ලොකු වැඩියි (MB 30ට අඩු වෙන්න ඕන)";return}
+ const t=await f.text();if(t.indexOf("csl-app-marker")<0){$("#otaInfo").textContent="❌ මේක Chess Sri Lanka app ගොනුවක් නෙවෙයි — වැරදි ගොනුවක් යැව්වොත් phone වල app එක කැඩෙන නිසා නවත්තුවා.";return}
+ otaText=t;otaBlob=f;$("#otaInfo").textContent="✅ "+f.name+" · "+fmtMB(f.size)+" — හරි ගොනුව"});
+$("#otaGo").onclick=async()=>{const b=$("#otaGo"),pin=$("#otaPin").value.trim();
+ if(!otaBlob)return otaMsg("මුලින්ම හරි HTML ගොනුව තෝරන්න");if(!/^\d{4,10}$/.test(pin))return otaMsg("PIN එක දාන්න");
+ b.disabled=true;otaMsg("PIN එක බලනවා…",true);otaBar(5);
+ try{if(!(await pinCheck(pin))){otaBar(null);b.disabled=false;return otaMsg("❌ PIN එක වැරදියි")}
+  const d=new Date(),z=n=>String(n).padStart(2,"0"),ver=`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`,note=$("#otaNote").value.trim().slice(0,200);
+  otaMsg("Upload කරනවා… (phone එකේ internet අනුව විනාඩියක් විතර යයි)",true);otaBar(30);
+  if(demo){const url=URL.createObjectURL(new Blob([otaText],{type:"text/html"}));C.ota={ver,url,size:otaBlob.size,note,at:d.toISOString()};const c=JSON.parse(localStorage.getItem("csl_cfg")||"{}");c.ota=C.ota;localStorage.setItem("csl_cfg",JSON.stringify(c));saved=JSON.stringify(C)}
+  else{const name="csl-"+ver+".html";const up=await SB.storage.from("app").upload(name,otaBlob,{contentType:"text/html",cacheControl:"31536000",upsert:false});if(up.error)throw up.error;otaBar(80);
+   const {data,error}=await SB.rpc("publish_update",{p_pin:pin,p_ver:ver,p_url:OTA_BASE+name,p_size:otaBlob.size,p_note:note});if(error)throw error;if(data!=="ok")throw new Error(data);
+   C.ota={ver,url:OTA_BASE+name,size:otaBlob.size,note};saved=JSON.stringify(C)}
+  otaBar(100);otaMsg("🎉 Update එක යැව්වා! Phone වල app එක ඊළඟ විනාඩි කිහිපය ඇතුළත ඉබේම අලුත් වෙනවා.",true);$("#otaPin").value="";$("#otaFile").value="";otaText=otaBlob=null;$("#otaInfo").textContent="";otaShow();dirty();setTimeout(()=>otaBar(null),1500)}
+ catch(err){otaBar(null);otaMsg("❌ Upload වුණේ නැහැ: "+String(err&&err.message||err).slice(0,120))}
+ b.disabled=false};
+$("#otaUndo").onclick=async()=>{const pin=$("#otaPin").value;if(!/^\d{4,10}$/.test(pin.trim()))return otaMsg("උඩ තියෙන 3️⃣ PIN කොටුවේ PIN එක දාලා ආයෙත් ඔබන්න");
+ try{if(demo){if(pin.trim()!==pinGet())return otaMsg("❌ PIN එක වැරදියි");delete C.ota;const c=JSON.parse(localStorage.getItem("csl_cfg")||"{}");delete c.ota;localStorage.setItem("csl_cfg",JSON.stringify(c));saved=JSON.stringify(C)}
+  else{const {data,error}=await SB.rpc("clear_update",{p_pin:pin.trim()});if(error)throw error;if(data!=="ok")return otaMsg("❌ PIN එක වැරදියි");delete C.ota;saved=JSON.stringify(C)}
+  $("#otaPin").value="";otaMsg("↩ Update එක අයින් කළා. Phone වල app එක කලින් version එකට ආපසු යනවා.",true);otaShow();dirty()}catch(err){otaMsg("❌ "+String(err&&err.message||err).slice(0,120))}};
+$("#pinGo").onclick=async()=>{const a=$("#pin0").value.trim(),n=$("#pin1").value.trim(),n2=$("#pin2").value.trim(),m=$("#pinMsg");m.style.color="var(--bad)";
+ if(!/^\d{4,10}$/.test(n))return m.textContent="අලුත් PIN එක ඉලක්කම් 4–10ක් වෙන්න ඕන";if(n!==n2)return m.textContent="අලුත් PIN දෙක සමාන නැහැ";if(n==="00000")return m.textContent="00000 නොවන PIN එකක් දාන්න";
+ try{if(demo){if(a!==pinGet())return m.textContent="දැන් තියෙන PIN එක වැරදියි";localStorage.setItem("csl_demo_pin",n)}
+  else{const {data,error}=await SB.rpc("change_pin",{p_old:a,p_new:n});if(error)throw error;if(data!=="ok")return m.textContent=data==="wrong PIN"?"දැන් තියෙන PIN එක වැරදියි":data}
+  m.style.color="var(--ok,#1a8f4c)";m.textContent="✅ PIN එක මාරු කළා. අලුත් PIN එක මතක තියාගන්න!";["#pin0","#pin1","#pin2"].forEach(x=>$(x).value="")}catch(err){m.textContent=nice(err)}};
+/* ----- VIP accounts ----- */
+
+
+/* ----- Message to all phones ----- */
+document.querySelectorAll('#tabs [data-p="msg"],#tabs [data-p="fest"]').forEach(b=>b.addEventListener("click",()=>{try{b.dataset.p==="msg"?msgShow():festShow()}catch(e){}}));
+window.msgShow=msgShow;async function msgShow(){const st=$("#msgStat");if(!st)return;if(demo){st.textContent="Demo එකේ මේක බලන්න බැහැ.";return}
+ try{const {data,error}=await SB.rpc("push_stats");if(error)throw error;if(!data){st.textContent="🔒 ආයෙත් admin PIN එකෙන් login වෙන්න";return}
+  st.innerHTML="📱 Notifications ON කරපු phones: <b>"+data.phones+"</b>";
+  $("#msgLast").innerHTML=(data.last||[]).map(m=>`<div class="note" style="margin:6px 0"><b>${String(m.title).replace(/[<>&]/g,"")}</b> · 📱${m.sent} · ${new Date(m.at).toLocaleString()}<br>${String(m.body).replace(/[<>&]/g,"").slice(0,120)}</div>`).join("")}
+ catch(e){st.textContent=nice(e)}}
+$("#msgSend").onclick=async()=>{const m=$("#msgMsg"),title=$("#msgTitle").value.trim()||"Chess Sri Lanka",body=$("#msgBody").value.trim();m.style.color="var(--bad)";
+ if(!body)return m.textContent="පණිවිඩය ලියන්න";if(demo)return m.textContent="Demo එකේ මේක කරන්න බැහැ";if(!confirm("මේ message එක හැමෝටම යවන්නද?\n\n"+title+"\n"+body))return;
+ $("#msgSend").disabled=true;m.style.color="";m.textContent="⏳ යවමින්…";
+ try{const {data,error}=await SB.functions.invoke("push-send",{body:{title,body}});if(error)throw error;if(data&&data.error)throw new Error(data.error);
+  m.style.color="var(--ok,#1a8f4c)";m.textContent="✅ යැව්වා! 📱 "+data.sent+" phones වලට ගියා"+(data.removed?" · 🧹 "+data.removed+" පරණ ඒවා අයින් කළා":"");$("#msgBody").value="";msgShow()}
+ catch(err){const t=String(err&&err.message||err);m.style.color="var(--bad)";m.textContent=/VAPID/.test(t)?"⚠️ Server එකේ notification keys දාලා නෑ":/not admin/.test(t)?"🔒 ආයෙත් admin PIN එකෙන් login වෙන්න":nice(err)}
+ finally{$("#msgSend").disabled=false}};
+/* ----- Festival Bot ----- */
+const FK={xmas:"🎄 නත්තල්",vesak:"🪷 වෙසක්",avurudu:"🌸 අලුත් අවුරුද්ද",poson:"🪔 පොසොන්"};
+const slD=t=>new Date(Date.parse(t)+19800000).toISOString().slice(0,10),slT=t=>new Date(Date.parse(t)+19800000).toISOString().slice(11,16);
+let FL=[];
+window.festShow=festShow;async function festShow(){const el=$("#festRows");if(!el)return;if(demo){el.innerHTML='<p class="d">Demo එකේ මේක බලන්න බැහැ.</p>';return}
+ try{const {data,error}=await SB.rpc("fest_admin_list");if(error)throw error;FL=data||[];const now=Date.now();
+  el.innerHTML=FL.length?FL.map((f,i)=>{const live=f.enabled&&now>=Date.parse(f.start_at)&&now<Date.parse(f.end_at),past=now>=Date.parse(f.end_at);
+   return `<div class="note" style="margin:6px 0;${past?"opacity:.55":""}"><b>${FK[f.kind]||f.kind} ${String(f.day).slice(0,4)}</b> ${live?"🟢 දැන් දුවනවා":past?"⚪ ඉවරයි":f.enabled?"🟡 ඉදිරියට":"⛔ OFF"}<br>
+    📅 ${slD(f.start_at)} → ${slD(f.end_at)} ${slT(f.end_at)} · උත්සවය ${String(f.day).slice(0,10)}<br>🎁 💎${f.gems} + 🪙${f.coins} · ලබාගත්තේ ${f.claimed} දෙනයි<br>
+    <button class="btn" type="button" data-fe="${i}">✏️ වෙනස් කරන්න</button> <a class="btn l" href="app.html?fest=${f.kind}" target="_blank" rel="noopener">👁 බලන්න</a> <button class="btn r" type="button" data-fd="${i}">🗑</button></div>`}).join(""):'<p class="d">උත්සව නැහැ. පහළින් එකක් එකතු කරන්න.</p>';
+  el.querySelectorAll("[data-fe]").forEach(b=>b.onclick=()=>{const f=FL[+b.dataset.fe];$("#fsKind").value=f.kind;$("#fsDay").value=String(f.day).slice(0,10);$("#fsStart").value=slD(f.start_at);$("#fsEnd").value=slD(f.end_at);$("#fsEndT").value=slT(f.end_at);$("#fsGems").value=f.gems;$("#fsCoins").value=f.coins;$("#fsOn").value=f.enabled?"1":"0";$("#fsMsg").textContent="✏️ වෙනස් කරලා Save ඔබන්න";$("#fsMsg").style.color="";$("#fsKind").scrollIntoView({behavior:"smooth",block:"center"})});
+  el.querySelectorAll("[data-fd]").forEach(b=>b.onclick=async()=>{const f=FL[+b.dataset.fd];if(!confirm((FK[f.kind]||f.kind)+" "+String(f.day).slice(0,4)+" මකන්නද?"))return;try{const {error}=await SB.rpc("fest_admin_delete",{p_key:f.key});if(error)throw error;festShow()}catch(e){alert(nice(e))}});
+ }catch(e){el.innerHTML='<p class="d">'+nice(e)+' <button class="btn" type="button" onclick="festShow()">🔄 ආයෙත්</button></p>'}}
+$("#fsAuto").onclick=()=>{const d=$("#fsDay").value,k=$("#fsKind").value,m=$("#fsMsg");if(!d){m.style.color="var(--bad)";m.textContent="මුලින්ම උත්සව දිනය දාන්න";return}
+ const t=new Date(d+"T00:00:00Z"),s=new Date(t-15*864e5).toISOString().slice(0,10),e=k==="xmas"?d:k==="avurudu"?new Date(+t+864e5).toISOString().slice(0,10):new Date(+t+864e5).toISOString().slice(0,10);
+ $("#fsStart").value=s;$("#fsEnd").value=e;$("#fsEndT").value=k==="xmas"?"20:00":"23:59";m.style.color="";m.textContent="✨ දින දැම්මා. බලලා Save ඔබන්න."};
+$("#fsSave").onclick=async()=>{const m=$("#fsMsg");m.style.color="var(--bad)";const k=$("#fsKind").value,d=$("#fsDay").value,s=$("#fsStart").value,e=$("#fsEnd").value,et=$("#fsEndT").value||"23:59";
+ if(!d||!s||!e)return m.textContent="දින තුනම දාන්න";if(e<s)return m.textContent="ඉවර වෙන දිනය පටන් ගන්න දිනයට පස්සේ වෙන්න ඕන";if(demo)return m.textContent="Demo එකේ මේක කරන්න බැහැ";
+ try{const {data,error}=await SB.rpc("fest_admin_save",{p_key:k+"-"+d.slice(0,4),p_kind:k,p_start:s+"T00:00:00+05:30",p_end:e+"T"+et+":00+05:30",p_day:d,p_gems:+$("#fsGems").value||0,p_coins:+$("#fsCoins").value||0,p_enabled:$("#fsOn").value==="1"});
+  if(error)throw error;if(data!=="ok")return m.textContent="❌ "+data;m.style.color="var(--ok,#1a8f4c)";m.textContent="✅ Save කළා! App එක ඉබේම මේ දින අනුව සැරසෙනවා.";festShow()}catch(err){m.textContent=nice(err)}};
+function nice(err){const t=String(err&&err.message||err||"");if(/fetch|network|Failed/i.test(t))return"📶 Internet එක බලලා ආයෙත් try කරන්න";if(/schema cache|Could not find|does not exist|function/i.test(t))return"⚠️ Server එකේ මේ කොටස තවම සූදානම් නෑ. ටිකකින් ආයෙත් try කරන්න.";if(/admin|permission|not allowed|denied/i.test(t))return"🔒 ආයෙත් admin PIN එකෙන් login වෙන්න";return"❌ වැඩේ වුණේ නැහැ. ආයෙත් try කරන්න."}
+window.vipShow=vipShow;async function vipShow(){try{festShow();msgShow()}catch(e){}const el=$("#vipRows");if(!el)return;if(demo){el.innerHTML='<p class="d">Demo එකේ VIP PIN දාන්න බැහැ — සැබෑ admin login එකෙන් කරන්න.</p>';return}
+ try{const {data,error}=await SB.rpc("vip_status");if(error)throw error;el.innerHTML=(data||[]).map(v=>`<div class="note" style="margin:6px 0">${v.kind==="chess"?"♟":"🎮"} <b>${String(v.nick).replace(/[<>&]/g,"")}</b> · ID ${v.pid} · 📞 ${v.phone}<br>${v.has_pin?"✅ PIN එක දාලා තියෙනවා":"⚠️ PIN එකක් නැහැ — තාම කාටවත් VIP වෙන්න බැහැ"}${v.holder_online?" · 🟢 දැන් online":""}</div>`).join("")}catch(e){el.innerHTML='<p class="d">'+nice(e)+' <button class="btn" type="button" onclick="vipShow()" style="margin-left:6px">🔄 ආයෙත්</button></p>'}}
+$("#vipSet").onclick=async()=>{const m=$("#vipMsg"),pin=$("#vipPin").value.trim(),k=$("#vipKind").value;m.style.color="var(--bad)";
+ if(!/^\d{4,10}$/.test(pin))return m.textContent="PIN එක ඉලක්කම් 4–10ක් වෙන්න ඕන";if(/^(\d)\1+$/.test(pin)||pin==="1234"||pin==="00000"||pin==="11111")return m.textContent="ලේසියෙන් අනුමාන කරන්න පුළුවන් PIN එකක් එපා (උදා: 0000, 1234)";
+ if(demo)return m.textContent="Demo එකේ මේක කරන්න බැහැ";
+ try{const {data,error}=await SB.rpc("vip_set_pin",{p_kind:k,p_pin:pin});if(error)throw error;if(data!=="ok")return m.textContent="❌ "+data;
+  m.style.color="var(--ok,#1a8f4c)";m.textContent="✅ VIP PIN එක දැම්මා. මේ PIN එක ඒ phone එකේ අයිතිකරුට විතරක් දෙන්න.";$("#vipPin").value="";vipShow()}catch(err){m.textContent=nice(err)}};
+
+}
+</script>
+<script>try{if("serviceWorker" in navigator)navigator.serviceWorker.register("admin-sw.js",{scope:"./admin.html"}).catch(()=>{})}catch(e){}</script></body>
+</html>
