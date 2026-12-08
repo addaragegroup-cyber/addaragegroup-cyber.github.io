@@ -1238,10 +1238,36 @@ body.xmas.homeon .xsanta.go{display:block;animation:xFly 9s linear forwards}
 @keyframes xFly{0%{left:-260px;transform:translateY(0)}25%{transform:translateY(-14px)}50%{transform:translateY(8px)}75%{transform:translateY(-10px)}100%{left:110%;transform:translateY(0)}}
 @keyframes xHop{to{transform:translateY(-5px)}}
 .xp{position:fixed;z-index:72;pointer-events:none;font-size:26px;will-change:transform,opacity}
+
+/* Christmas board */
+[data-bt=xmas]{--sl:#F2F8FF;--sd:#1E7A4C;--fr:repeating-linear-gradient(45deg,#c8102e 0 14px,#fff 14px 26px);--grain:radial-gradient(circle at 22% 28%,rgba(255,255,255,.75) 0 1.4px,transparent 1.9px),radial-gradient(circle at 72% 62%,rgba(255,255,255,.6) 0 1.1px,transparent 1.6px),radial-gradient(circle at 42% 84%,rgba(255,255,255,.55) 0 1.3px,transparent 1.8px)}
+[data-bt=xmas] .frame{box-shadow:inset 0 0 0 3px #f5c84c,0 0 0 3px #7a0a1c,0 18px 40px rgba(0,0,0,.55),0 0 26px rgba(255,255,255,.25)}
+[data-bt=xmas] .edge{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+/* snow on the bottom bar */
+body.xmas .nav::after{content:"";position:absolute;left:6px;right:6px;top:-7px;height:12px;pointer-events:none;border-radius:10px 10px 4px 4px;
+ background:radial-gradient(circle at 8% 100%,#fff 0 7px,transparent 7.5px),radial-gradient(circle at 22% 100%,#fff 0 9px,transparent 9.5px),radial-gradient(circle at 38% 100%,#fff 0 6px,transparent 6.5px),radial-gradient(circle at 55% 100%,#fff 0 10px,transparent 10.5px),radial-gradient(circle at 71% 100%,#fff 0 7px,transparent 7.5px),radial-gradient(circle at 86% 100%,#fff 0 9px,transparent 9.5px),linear-gradient(#fff,#fff) bottom/100% 4px no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.xban::before{content:"";position:absolute;left:0;right:0;top:-1px;height:9px;background:radial-gradient(circle at 10% 0,#fff 0 6px,transparent 6.5px),radial-gradient(circle at 30% 0,#fff 0 8px,transparent 8.5px),radial-gradient(circle at 52% 0,#fff 0 5px,transparent 5.5px),radial-gradient(circle at 74% 0,#fff 0 8px,transparent 8.5px),radial-gradient(circle at 92% 0,#fff 0 6px,transparent 6.5px);pointer-events:none}
+.xsanta{font-size:38px}
+/* gift popup */
+.xgm{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(10,5,25,.72);backdrop-filter:blur(3px);padding:18px}
+.xgc{position:relative;width:min(340px,100%);border-radius:24px;padding:22px 18px 18px;text-align:center;color:#fff;border:3px solid #f5c84c;
+ background:radial-gradient(120% 80% at 50% 0,#e2304d 0,#a50f2a 55%,#0f6b3a 100%);box-shadow:0 20px 50px rgba(0,0,0,.6);animation:xPop .45s cubic-bezier(.2,1.4,.4,1)}
+.xgc h3{margin:0 0 4px;font-size:22px;text-shadow:0 2px 0 rgba(0,0,0,.3)} .xgc p{margin:4px 0 12px;font-size:14px;opacity:.95}
+.xbox{font-size:86px;line-height:1;margin:6px 0;display:inline-block;animation:xShake .7s ease-in-out 2}
+.xbox.open{animation:xOpen .5s ease-out forwards}
+.xrw{display:none;gap:10px;justify-content:center;margin:6px 0 12px} .xgc.done .xrw{display:flex}
+.xrw div{background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.4);border-radius:16px;padding:8px 14px;font-weight:800;font-size:22px;animation:xPop .4s cubic-bezier(.2,1.4,.4,1)}
+.xrw small{display:block;font-size:11px;font-weight:600;opacity:.9}
+.xgb{display:block;width:100%;margin-top:8px;padding:12px;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.xgb.a{background:linear-gradient(180deg,#ffe07a,#f5b81c);color:#5a2a00;box-shadow:0 4px 0 #b77d00} .xgb.b{background:rgba(255,255,255,.18);color:#fff}
+@keyframes xPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes xShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(8deg)}}
+@keyframes xOpen{0%{transform:scale(1)}50%{transform:scale(1.35) rotate(-6deg)}100%{transform:scale(0);opacity:0}}
 @media (prefers-reduced-motion:reduce){.xban::after,.xlights .bl,.xban .xt{animation:none}}
 </style>
 <canvas id="xSnow" aria-hidden="true"></canvas>
 <div class="xlights" aria-hidden="true"></div>
+<div class="xgm" id="xGift" style="display:none"><div class="xgc"><h3 id="xgT"></h3><p id="xgP"></p><div class="xbox" id="xgBox">🎁</div><div class="xrw"><div>💎 8<small id="xgG"></small></div><div>🪙 2000<small id="xgC"></small></div></div><button class="xgb a" id="xgBoard"></button><button class="xgb b" id="xgOk"></button></div></div>
 <div class="xsanta" aria-hidden="true"><span class="tr">✨✨✨</span><i>🦌</i><i>🦌</i><span>🛷</span><span>🎅</span></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -3064,9 +3090,10 @@ $("#tapGo").onclick=()=>{$("#tapGo").classList.remove("on");ac();loadTrack.pre()
 (function(){
  if(typeof CFG_DEF==="object"){if(CFG_DEF.xmasOn===undefined)CFG_DEF.xmasOn=true;CFG_DEF.xmasFrom=CFG_DEF.xmasFrom||"2026-12-08";CFG_DEF.xmasTo=CFG_DEF.xmasTo||"2026-12-25"}
  const q=new URLSearchParams(location.search).get("xmas");          // ?xmas=1 forces it on (for testing)
- const pad=n=>(n<10?"0":"")+n, today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+ const pad=n=>(n<10?"0":"")+n, slNow=()=>new Date(Date.now()+19800000), today=()=>{const d=slNow();return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate())}, stamp=()=>{const d=slNow();return today()+"T"+pad(d.getUTCHours())+":"+pad(d.getUTCMinutes())};   // Sri Lanka time
  const C=()=>Object.assign({xmasOn:true,xmasFrom:"2026-12-08",xmasTo:"2026-12-25"},typeof CFG==="object"?CFG:{});
- const active=()=>{if(q==="1")return true;if(q==="0")return false;const c=C(),d=today();return c.xmasOn!==false&&d>=c.xmasFrom&&d<=c.xmasTo};
+ const endAt=()=>{const t=String(C().xmasTo||"2026-12-25");return t.length>10?t:t+"T20:00"};   // ends 8 PM on the last day
+ const active=()=>{if(q==="1")return true;if(q==="0")return false;const c=C(),s=stamp();return c.xmasOn!==false&&s>=String(c.xmasFrom).slice(0,10)+"T00:00"&&s<endAt()};
  const L=()=>{try{return S.lang||"si"}catch(e){return"si"}};
  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -3094,8 +3121,8 @@ $("#tapGo").onclick=()=>{$("#tapGo").classList.remove("on");ac();loadTrack.pre()
   en:["Merry Christmas!","{n} days to Christmas ⛄ · Tap for a surprise 🎁","It's Christmas Day! 🎅 Tap for a surprise 🎁"],
   ta:["இனிய கிறிஸ்துமஸ்!","கிறிஸ்துமஸுக்கு இன்னும் {n} நாட்கள் ⛄ · தொடவும் 🎁","இன்று கிறிஸ்துமஸ்! 🎅 தொடவும் 🎁"]};
  function banner(){let b=document.getElementById("xBan");const home=document.getElementById("home");if(!home)return;
-  if(!b){b=document.createElement("button");b.id="xBan";b.className="xban";b.type="button";b.onclick=burst;const cr=home.querySelector(".crest");cr?cr.after(b):home.prepend(b)}
-  const T=TXT[L()]||TXT.si,d=new Date(),xd=new Date(d.getFullYear(),11,25),n=Math.max(0,Math.round((xd-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5));
+  if(!b){b=document.createElement("button");b.id="xBan";b.className="xban";b.type="button";b.onclick=e=>{burst(e);XS(today().endsWith("-12-25")?"x05":"x06")};const cr=home.querySelector(".crest");cr?cr.after(b):home.prepend(b)}
+  const T=TXT[L()]||TXT.si,d=slNow(),n=Math.max(0,Math.round((Date.UTC(d.getUTCFullYear(),11,25)-Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()))/864e5));
   b.innerHTML=`<span class="xt">🎄</span><span class="xsn">❄ ❄</span><b>${T[0]}</b><small>${(n===0?T[2]:T[1]).replace("{n}",n)}</small>`}
 
  /* ---- gift burst ---- */
@@ -3107,12 +3134,41 @@ $("#tapGo").onclick=()=>{$("#tapGo").classList.remove("on");ac();loadTrack.pre()
 
  /* ---- santa fly-by ---- */
  let sT=0;function santa(){clearTimeout(sT);const s=document.querySelector(".xsanta");if(!document.body.classList.contains("xmas"))return;
-  if(!reduce&&document.body.classList.contains("homeon")&&!document.hidden){s.classList.remove("go");void s.offsetWidth;s.classList.add("go")}sT=setTimeout(santa,28000+Math.random()*14000)}
+  if(!reduce&&document.body.classList.contains("homeon")&&!document.hidden){s.classList.remove("go");void s.offsetWidth;s.classList.add("go");if(Math.random()<.34)setTimeout(()=>XS("x04"),1200);
+   [2200,4300,6400].forEach(ms=>setTimeout(()=>{const r=s.getBoundingClientRect();if(r.right<0||r.left>innerWidth)return;const g=document.createElement("span");g.className="xp";g.textContent=["🎁","🎁","⭐"][Math.floor(Math.random()*3)];g.style.left=(r.left+r.width*.55)+"px";g.style.top=(r.bottom-10)+"px";document.body.appendChild(g);
+    g.animate([{transform:"translate(-50%,0) rotate(0)",opacity:1},{transform:`translate(-50%,${innerHeight*.55}px) rotate(${(Math.random()-.5)*300}deg)`,opacity:0}],{duration:2600,easing:"cubic-bezier(.4,0,.9,.6)"}).onfinish=()=>g.remove()},ms))}sT=setTimeout(santa,28000+Math.random()*14000)}
 
+
+ /* ---- Christmas voices + music ---- */
+ const XS=id=>{try{if(S.snd===false)return;const a=new Audio((window.VO_DATA&&VO_DATA[id])||("vo-"+id+".mp3"));a.volume=1;a.play().catch(()=>{})}catch(e){}};
+ function musicOn(){try{if(!TRK._m)TRK._m=TRK.menu;TRK.menu={url:"music-xmas.mp3",ls:0,v:.3};delete TB.menu;delete TBp.menu}catch(e){}}
+ function musicOff(){try{if(TRK._m){TRK.menu=TRK._m;delete TRK._m;delete TB.menu;delete TBp.menu}}catch(e){}}
+ /* ---- Christmas board (only during the season) ---- */
+ const XB={id:"xmas",p:0,n:["🎄 නත්තල් හිම","🎄 Christmas Snow","🎄 கிறிஸ்துமஸ் பனி"]};
+ function boardOn(){try{if(!BOARDS.some(b=>b.id==="xmas"))BOARDS.unshift(XB);if(!S.owned.includes("xmas")){S.owned.push("xmas");LS.set("owned",S.owned)}}catch(e){}}
+ function boardOff(){try{const i=BOARDS.findIndex(b=>b.id==="xmas");if(i>=0)BOARDS.splice(i,1);const j=S.owned.indexOf("xmas");if(j>=0){S.owned.splice(j,1);LS.set("owned",S.owned)}
+   if(S.bt==="xmas"){S.bt=LS.get("btPrev","csl")||"csl";if(S.bt==="xmas")S.bt="csl";LS.set("bt",S.bt);applyLook()}}catch(e){}}
+ function useBoard(){try{if(S.bt!=="xmas")LS.set("btPrev",S.bt);S.bt="xmas";LS.set("bt","xmas");applyLook()}catch(e){}}
+
+ /* ---- Christmas gift: 8 gems + 2000 coins, once per player, given by the server ---- */
+ const GT={si:["🎄 නත්තල් තෑග්ග!","ඔබට විශේෂ තෑග්ගක් 🎅","Gems","Coins","🎄 නත්තල් board එක දාන්න","ස්තූතියි! 😊","තෑග්ග විවෘත කරන්න 🎁"],
+  en:["🎄 Christmas Gift!","A special gift for you 🎅","Gems","Coins","🎄 Use the Christmas board","Thank you! 😊","Open the gift 🎁"],
+  ta:["🎄 கிறிஸ்துமஸ் பரிசு!","உங்களுக்கு ஒரு சிறப்பு பரிசு 🎅","ரத்தினங்கள்","நாணயங்கள்","🎄 கிறிஸ்துமஸ் பலகை","நன்றி! 😊","பரிசைத் திறக்கவும் 🎁"]};
+ let gBusy=false;
+ async function gift(){if(gBusy||LS.get("xgift",0)||!active())return;try{if(!SB||!SBU)return}catch(e){return}gBusy=true;
+  try{const {data,error}=await SB.rpc("xmas_gift");if(error||!data)return;
+   if(data.ok){S.coins=data.coins;S.gems=data.gems;try{saveEco();renderTop()}catch(e){}LS.set("xgift",1);showGift()}
+   else if(data.reason==="claimed"){LS.set("xgift",1)}}catch(e){}finally{gBusy=false}}
+ function showGift(){const T=GT[L()]||GT.si,m=document.getElementById("xGift"),c=m.querySelector(".xgc"),box=document.getElementById("xgBox");
+  document.getElementById("xgT").textContent=T[0];document.getElementById("xgP").textContent=T[1];document.getElementById("xgG").textContent=T[2];document.getElementById("xgC").textContent=T[3];
+  const bB=document.getElementById("xgBoard"),bO=document.getElementById("xgOk");bB.textContent=T[6];bO.textContent=T[5];bO.style.display="none";c.classList.remove("done");box.classList.remove("open");box.style.display="";m.style.display="flex";try{SFX.pop()}catch(e){}XS("x01");
+  bB.onclick=()=>{if(!c.classList.contains("done")){box.classList.add("open");setTimeout(()=>{box.style.display="none";c.classList.add("done");bB.textContent=T[4];bO.style.display="block";try{SFX.win();confetti(120);fireworks(3);flyCoins(10)}catch(e){}burst();XS("x02")},480)}else{useBoard();m.style.display="none";XS("x03")}};
+  bO.onclick=()=>{m.style.display="none"}}
  /* ---- on/off ---- */
- let on=false;function xmas(){const a=active();if(a===on){if(a)banner();return}on=a;document.body.classList.toggle("xmas",a);
-  if(a){lights();banner();start();sT=setTimeout(santa,3500);if(today().endsWith("-12-25")&&localStorage.getItem("csl_xday")!==today()){localStorage.setItem("csl_xday",today());setTimeout(()=>{if(document.getElementById("xBan"))burst()},2500)}}
-  else{stop();clearTimeout(sT)}}
+ let on=false;function xmas(){const a=active();if(a===on){if(a)banner();else boardOff();return}on=a;document.body.classList.toggle("xmas",a);
+  if(a){boardOn();musicOn();lights();banner();start();sT=setTimeout(santa,3500);setTimeout(gift,4000);if(today().endsWith("-12-25")&&localStorage.getItem("csl_xday")!==today()){localStorage.setItem("csl_xday",today());setTimeout(()=>{if(document.getElementById("xBan")){burst();XS("x05")}},2500)}}
+  else{stop();clearTimeout(sT);boardOff();musicOff()}}
+ setInterval(()=>{if(on)gift()},90000);
  window.xmasCheck=xmas;
  try{const _ac=applyCfg;applyCfg=function(){const r=_ac.apply(this,arguments);try{xmas();banner()}catch(e){}return r}}catch(e){}
  try{const _rh=renderHome;renderHome=function(){const r=_rh.apply(this,arguments);try{if(on)banner()}catch(e){}return r}}catch(e){}
