@@ -141,7 +141,7 @@ td.nm b{display:block}td.nm small{color:var(--mut)}
    <label class="f">නඩත්තු පණිවිඩය<textarea class="i" data-k="maintMsg" placeholder="App එක යාවත්කාලීන කරමින් පවතී…"></textarea></label>
    <div class="row"><div class="l"><b>📢 නිවේදනය</b><small>Home එකේ උඩින් දුවන කහ පාට තීරුව</small></div><button class="sw" data-k="announceOn"></button></div>
    <label class="f">නිවේදන පණිවිඩය<input class="i" data-k="announce" maxlength="160" placeholder="අද රෑ 8ට විශේෂ තරගාවලියක්!"></label>
-      <div class="row"><div class="l"><b>🔐 Email OTP login</b><small>OFF = Phone අංකය දාලා කෙලින්ම ඇතුළට (දැනට) · ON = Email එකට ඉලක්කම් 6ක කේතය (domain එක ගත්තාම)</small></div><button class="sw" data-k="otpOn"></button></div><div class="row"><div class="l"><b>📱 SMS OTP (e-sms.lk)</b><small>ON = phone අංකයට SMS කේතයක් එනවා. sms-hook function එක, Supabase Send SMS hook එක සහ approve වුණු sender name එක හදලා, credits දැම්මට පස්සේ විතරක් ON කරන්න</small></div><button class="sw" data-k="smsOn"></button></div><div class="row"><div class="l"><b>🎄 නත්තල් effects</b><small>ON = දෙසැම්බර් 8 සිට 25 දක්වා app එකේ හිම වැටීම, ලයිට්, Santa සහ නත්තල් banner එක ඉබේම පේනවා · OFF = පේන්නේ නෑ</small></div><button class="sw" data-k="xmasOn"></button></div>
+      <div class="row"><div class="l"><b>🔐 Email OTP login</b><small>OFF = Phone අංකය දාලා කෙලින්ම ඇතුළට (දැනට) · ON = Email එකට ඉලක්කම් 6ක කේතය (domain එක ගත්තාම)</small></div><button class="sw" data-k="otpOn"></button></div><div class="row"><div class="l"><b>📱 SMS OTP (e-sms.lk)</b><small>ON = phone අංකයට SMS කේතයක් එනවා. sms-hook function එක, Supabase Send SMS hook එක සහ approve වුණු sender name එක හදලා, credits දැම්මට පස්සේ විතරක් ON කරන්න</small></div><button class="sw" data-k="smsOn"></button></div><div class="row"><div class="l"><b>🎉 උත්සව effects (Festival Bot)</b><small>ON = නත්තල්, වෙසක්, අවුරුදු, පොසොන් කාලවලට app එක ඉබේම සැරසෙනවා (දින පහළ 🤖 Festival Bot එකේ) · OFF = කිසිම උත්සවයක් පේන්නේ නෑ</small></div><button class="sw" data-k="xmasOn"></button></div>
       <div class="row"><div class="l"><b>☀️ සුබ උදෑසනක් email (දිනපතා උදේ 7ට)</b><small>ක්‍රීඩකයන්ට ඔවුන්ගේ භාෂාවෙන් යනවා</small></div><button class="sw" data-k="mailMorning"></button></div>
       <div class="row"><div class="l"><b>🚀 Update email</b><small>අලුත් Update version එකක් save කළ ගමන් ඔක්කොටම email යනවා</small></div><button class="sw" data-k="mailUpd"></button></div>
       <div class="row"><div class="l"><b>🧪 Test emails</b><small>Emails 9ම (භාෂා 3 × වර්ග 3) ඔබේ admin email එකට එවනවා</small></div><button class="btn g" id="mailTest" type="button" style="width:auto;padding:10px 16px">එවන්න</button></div>
@@ -226,6 +226,28 @@ td.nm b{display:block}td.nm small{color:var(--mut)}
    <p class="msg" id="otaMsg"></p>
    <button class="btn r" id="otaUndo" style="width:100%;margin-top:6px">↩ Update එක අයින් කරලා කලින් version එකට යන්න</button>
   </div>
+  <div class="card" id="msgCard"><h2>📢 Message යවන්න</h2><p class="d">මෙතන ලියන message එක <b>notifications ON කරපු හැම phone එකකටම</b> notification එකක් විදිහට යනවා. ඒ වගේම app එක open කරන අයට popup එකක් විදිහටත් පේනවා (දවස් 7ක් ඇතුළත).</p>
+   <p class="d" id="msgStat">📱 …</p>
+   <label class="f">මාතෘකාව<input class="i" id="msgTitle" maxlength="60" placeholder="🎄 Chess Sri Lanka"></label>
+   <label class="f">පණිවිඩය<textarea class="i" id="msgBody" maxlength="240" placeholder="අද රෑ 8ට විශේෂ තරගාවලියක්! දිනන්නාට 💎 50ක්!"></textarea></label>
+   <button class="btn g" id="msgSend" type="button" style="width:100%;margin-top:6px">📢 හැමෝටම යවන්න</button>
+   <p class="msg" id="msgMsg"></p><div id="msgLast"></div></div>
+  <div class="card" id="festCard"><h2>🤖 Festival Bot</h2><p class="d">මෙතන දාන දින අනුව app එක ඉබේම සැරසෙනවා: හිම/කූඩු/මල්, ලයිට්, banner එක, voices, festival board එක, සහ හැම ක්‍රීඩකයාටම <b>එක පාරක්</b> තෑග්ගක්. දින ඔක්කොම ලංකාවේ වෙලාවෙන්.</p>
+   <div id="festRows"><p class="d">Loading…</p></div>
+   <h3 style="margin:14px 0 6px">➕ අලුත් / වෙනස් කරන්න</h3>
+   <label class="f">උත්සවය<select class="i" id="fsKind"><option value="xmas">🎄 නත්තල්</option><option value="vesak">🪷 වෙසක්</option><option value="avurudu">🌸 අලුත් අවුරුද්ද</option><option value="poson">🪔 පොසොන්</option></select></label>
+   <label class="f">උත්සව දිනය (පොහොය / අවුරුදු / නත්තල්)<input class="i" id="fsDay" type="date"></label>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <label class="f">පටන් ගන්න දිනය<input class="i" id="fsStart" type="date"></label>
+    <label class="f">ඉවර වෙන දිනය<input class="i" id="fsEnd" type="date"></label>
+    <label class="f">ඉවර වෙන වෙලාව<input class="i" id="fsEndT" type="time" value="23:59"></label>
+    <label class="f">ON / OFF<select class="i" id="fsOn"><option value="1">✅ ON</option><option value="0">⛔ OFF</option></select></label>
+    <label class="f">💎 Gems තෑග්ග<input class="i" id="fsGems" type="number" min="0" max="100" value="8"></label>
+    <label class="f">🪙 Coins තෑග්ග<input class="i" id="fsCoins" type="number" min="0" max="50000" value="2000"></label>
+   </div>
+   <button class="btn" id="fsAuto" type="button" style="width:100%;margin-top:6px">✨ උත්සව දිනය අනුව දින ඉබේම දාන්න (දවස් 15කට කලින් සිට)</button>
+   <button class="btn g" id="fsSave" type="button" style="width:100%;margin-top:6px">💾 Save කරන්න</button>
+   <p class="msg" id="fsMsg"></p></div>
   <div class="card" id="vipCard"><h2>👑 VIP ගිණුම් 2</h2><p class="d">මේ phone අංක දෙකෙන් app එකට ඇතුළු වෙද්දී VIP PIN එක ඉල්ලනවා. PIN එක හරි නම් ඒ phone එක <b>Chess Sri Lanka (ID 00000)</b> හෝ <b>Unlimited Game Launcher (ID 11111)</b> නිල ගිණුම බවට පත් වෙනවා — Level නැහැ, ලාංඡනය සහ VIP ලාංඡනය පේනවා, ක්‍රීඩකයෝ ලැයිස්තුවේ හැම වෙලේම උඩින්ම. PIN එකක් දාන්නකම් කාටවත් VIP වෙන්න බැහැ.</p>
    <div id="vipRows"></div>
    <label class="f" style="margin-top:10px">ගිණුම<select class="i" id="vipKind" style="width:100%;height:46px"><option value="chess">♟ Chess Sri Lanka · 0779110452</option><option value="ugl">🎮 Unlimited Game Launcher · 0701462665</option></select></label>
@@ -545,8 +567,43 @@ $("#pinGo").onclick=async()=>{const a=$("#pin0").value.trim(),n=$("#pin1").value
   else{const {data,error}=await SB.rpc("change_pin",{p_old:a,p_new:n});if(error)throw error;if(data!=="ok")return m.textContent=data==="wrong PIN"?"දැන් තියෙන PIN එක වැරදියි":data}
   m.style.color="var(--ok,#1a8f4c)";m.textContent="✅ PIN එක මාරු කළා. අලුත් PIN එක මතක තියාගන්න!";["#pin0","#pin1","#pin2"].forEach(x=>$(x).value="")}catch(err){m.textContent=nice(err)}};
 /* ----- VIP accounts ----- */
+
+
+/* ----- Message to all phones ----- */
+window.msgShow=msgShow;async function msgShow(){const st=$("#msgStat");if(!st)return;if(demo){st.textContent="Demo එකේ මේක බලන්න බැහැ.";return}
+ try{const {data,error}=await SB.rpc("push_stats");if(error)throw error;if(!data){st.textContent="🔒 ආයෙත් admin PIN එකෙන් login වෙන්න";return}
+  st.innerHTML="📱 Notifications ON කරපු phones: <b>"+data.phones+"</b>";
+  $("#msgLast").innerHTML=(data.last||[]).map(m=>`<div class="note" style="margin:6px 0"><b>${String(m.title).replace(/[<>&]/g,"")}</b> · 📱${m.sent} · ${new Date(m.at).toLocaleString()}<br>${String(m.body).replace(/[<>&]/g,"").slice(0,120)}</div>`).join("")}
+ catch(e){st.textContent=nice(e)}}
+$("#msgSend").onclick=async()=>{const m=$("#msgMsg"),title=$("#msgTitle").value.trim()||"Chess Sri Lanka",body=$("#msgBody").value.trim();m.style.color="var(--bad)";
+ if(!body)return m.textContent="පණිවිඩය ලියන්න";if(demo)return m.textContent="Demo එකේ මේක කරන්න බැහැ";if(!confirm("මේ message එක හැමෝටම යවන්නද?\n\n"+title+"\n"+body))return;
+ $("#msgSend").disabled=true;m.style.color="";m.textContent="⏳ යවමින්…";
+ try{const {data,error}=await SB.functions.invoke("push-send",{body:{title,body}});if(error)throw error;if(data&&data.error)throw new Error(data.error);
+  m.style.color="var(--ok,#1a8f4c)";m.textContent="✅ යැව්වා! 📱 "+data.sent+" phones වලට ගියා"+(data.removed?" · 🧹 "+data.removed+" පරණ ඒවා අයින් කළා":"");$("#msgBody").value="";msgShow()}
+ catch(err){const t=String(err&&err.message||err);m.style.color="var(--bad)";m.textContent=/VAPID/.test(t)?"⚠️ Server එකේ notification keys දාලා නෑ":/not admin/.test(t)?"🔒 ආයෙත් admin PIN එකෙන් login වෙන්න":nice(err)}
+ finally{$("#msgSend").disabled=false}};
+/* ----- Festival Bot ----- */
+const FK={xmas:"🎄 නත්තල්",vesak:"🪷 වෙසක්",avurudu:"🌸 අලුත් අවුරුද්ද",poson:"🪔 පොසොන්"};
+const slD=t=>new Date(Date.parse(t)+19800000).toISOString().slice(0,10),slT=t=>new Date(Date.parse(t)+19800000).toISOString().slice(11,16);
+let FL=[];
+window.festShow=festShow;async function festShow(){const el=$("#festRows");if(!el)return;if(demo){el.innerHTML='<p class="d">Demo එකේ මේක බලන්න බැහැ.</p>';return}
+ try{const {data,error}=await SB.rpc("fest_admin_list");if(error)throw error;FL=data||[];const now=Date.now();
+  el.innerHTML=FL.length?FL.map((f,i)=>{const live=f.enabled&&now>=Date.parse(f.start_at)&&now<Date.parse(f.end_at),past=now>=Date.parse(f.end_at);
+   return `<div class="note" style="margin:6px 0;${past?"opacity:.55":""}"><b>${FK[f.kind]||f.kind} ${String(f.day).slice(0,4)}</b> ${live?"🟢 දැන් දුවනවා":past?"⚪ ඉවරයි":f.enabled?"🟡 ඉදිරියට":"⛔ OFF"}<br>
+    📅 ${slD(f.start_at)} → ${slD(f.end_at)} ${slT(f.end_at)} · උත්සවය ${String(f.day).slice(0,10)}<br>🎁 💎${f.gems} + 🪙${f.coins} · ලබාගත්තේ ${f.claimed} දෙනයි<br>
+    <button class="btn" type="button" data-fe="${i}">✏️ වෙනස් කරන්න</button> <a class="btn l" href="app.html?fest=${f.kind}" target="_blank" rel="noopener">👁 බලන්න</a> <button class="btn r" type="button" data-fd="${i}">🗑</button></div>`}).join(""):'<p class="d">උත්සව නැහැ. පහළින් එකක් එකතු කරන්න.</p>';
+  el.querySelectorAll("[data-fe]").forEach(b=>b.onclick=()=>{const f=FL[+b.dataset.fe];$("#fsKind").value=f.kind;$("#fsDay").value=String(f.day).slice(0,10);$("#fsStart").value=slD(f.start_at);$("#fsEnd").value=slD(f.end_at);$("#fsEndT").value=slT(f.end_at);$("#fsGems").value=f.gems;$("#fsCoins").value=f.coins;$("#fsOn").value=f.enabled?"1":"0";$("#fsMsg").textContent="✏️ වෙනස් කරලා Save ඔබන්න";$("#fsMsg").style.color="";$("#fsKind").scrollIntoView({behavior:"smooth",block:"center"})});
+  el.querySelectorAll("[data-fd]").forEach(b=>b.onclick=async()=>{const f=FL[+b.dataset.fd];if(!confirm((FK[f.kind]||f.kind)+" "+String(f.day).slice(0,4)+" මකන්නද?"))return;try{const {error}=await SB.rpc("fest_admin_delete",{p_key:f.key});if(error)throw error;festShow()}catch(e){alert(nice(e))}});
+ }catch(e){el.innerHTML='<p class="d">'+nice(e)+' <button class="btn" type="button" onclick="festShow()">🔄 ආයෙත්</button></p>'}}
+$("#fsAuto").onclick=()=>{const d=$("#fsDay").value,k=$("#fsKind").value,m=$("#fsMsg");if(!d){m.style.color="var(--bad)";m.textContent="මුලින්ම උත්සව දිනය දාන්න";return}
+ const t=new Date(d+"T00:00:00Z"),s=new Date(t-15*864e5).toISOString().slice(0,10),e=k==="xmas"?d:k==="avurudu"?new Date(+t+864e5).toISOString().slice(0,10):new Date(+t+864e5).toISOString().slice(0,10);
+ $("#fsStart").value=s;$("#fsEnd").value=e;$("#fsEndT").value=k==="xmas"?"20:00":"23:59";m.style.color="";m.textContent="✨ දින දැම්මා. බලලා Save ඔබන්න."};
+$("#fsSave").onclick=async()=>{const m=$("#fsMsg");m.style.color="var(--bad)";const k=$("#fsKind").value,d=$("#fsDay").value,s=$("#fsStart").value,e=$("#fsEnd").value,et=$("#fsEndT").value||"23:59";
+ if(!d||!s||!e)return m.textContent="දින තුනම දාන්න";if(e<s)return m.textContent="ඉවර වෙන දිනය පටන් ගන්න දිනයට පස්සේ වෙන්න ඕන";if(demo)return m.textContent="Demo එකේ මේක කරන්න බැහැ";
+ try{const {data,error}=await SB.rpc("fest_admin_save",{p_key:k+"-"+d.slice(0,4),p_kind:k,p_start:s+"T00:00:00+05:30",p_end:e+"T"+et+":00+05:30",p_day:d,p_gems:+$("#fsGems").value||0,p_coins:+$("#fsCoins").value||0,p_enabled:$("#fsOn").value==="1"});
+  if(error)throw error;if(data!=="ok")return m.textContent="❌ "+data;m.style.color="var(--ok,#1a8f4c)";m.textContent="✅ Save කළා! App එක ඉබේම මේ දින අනුව සැරසෙනවා.";festShow()}catch(err){m.textContent=nice(err)}};
 function nice(err){const t=String(err&&err.message||err||"");if(/fetch|network|Failed/i.test(t))return"📶 Internet එක බලලා ආයෙත් try කරන්න";if(/schema cache|Could not find|does not exist|function/i.test(t))return"⚠️ Server එකේ මේ කොටස තවම සූදානම් නෑ. ටිකකින් ආයෙත් try කරන්න.";if(/admin|permission|not allowed|denied/i.test(t))return"🔒 ආයෙත් admin PIN එකෙන් login වෙන්න";return"❌ වැඩේ වුණේ නැහැ. ආයෙත් try කරන්න."}
-window.vipShow=vipShow;async function vipShow(){const el=$("#vipRows");if(!el)return;if(demo){el.innerHTML='<p class="d">Demo එකේ VIP PIN දාන්න බැහැ — සැබෑ admin login එකෙන් කරන්න.</p>';return}
+window.vipShow=vipShow;async function vipShow(){try{festShow();msgShow()}catch(e){}const el=$("#vipRows");if(!el)return;if(demo){el.innerHTML='<p class="d">Demo එකේ VIP PIN දාන්න බැහැ — සැබෑ admin login එකෙන් කරන්න.</p>';return}
  try{const {data,error}=await SB.rpc("vip_status");if(error)throw error;el.innerHTML=(data||[]).map(v=>`<div class="note" style="margin:6px 0">${v.kind==="chess"?"♟":"🎮"} <b>${String(v.nick).replace(/[<>&]/g,"")}</b> · ID ${v.pid} · 📞 ${v.phone}<br>${v.has_pin?"✅ PIN එක දාලා තියෙනවා":"⚠️ PIN එකක් නැහැ — තාම කාටවත් VIP වෙන්න බැහැ"}${v.holder_online?" · 🟢 දැන් online":""}</div>`).join("")}catch(e){el.innerHTML='<p class="d">'+nice(e)+' <button class="btn" type="button" onclick="vipShow()" style="margin-left:6px">🔄 ආයෙත්</button></p>'}}
 $("#vipSet").onclick=async()=>{const m=$("#vipMsg"),pin=$("#vipPin").value.trim(),k=$("#vipKind").value;m.style.color="var(--bad)";
  if(!/^\d{4,10}$/.test(pin))return m.textContent="PIN එක ඉලක්කම් 4–10ක් වෙන්න ඕන";if(/^(\d)\1+$/.test(pin)||pin==="1234"||pin==="00000"||pin==="11111")return m.textContent="ලේසියෙන් අනුමාන කරන්න පුළුවන් PIN එකක් එපා (උදා: 0000, 1234)";
